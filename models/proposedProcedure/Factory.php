@@ -5,7 +5,7 @@ namespace app\models\proposedProcedure;
 use app\components\IMotionStatusFilter;
 use app\models\IMotionList;
 use app\models\settings\IMotionStatusEngine;
-use app\models\db\{Consultation, ConsultationAgendaItem, IMotion, Motion, VotingBlock};
+use app\models\db\{Amendment, Consultation, ConsultationAgendaItem, IMotion, Motion, VotingBlock};
 use app\models\settings\Consultation as ConsultationSettings;
 
 class Factory
@@ -15,6 +15,28 @@ class Factory
         public bool $includeInvisible,
         public ?ConsultationAgendaItem $agendaItem = null
     ) {
+    }
+
+    /**
+     * The amendments listed directly below a given motion or amendment:
+     * - for motions, their amendments
+     * - for statute amendments, the amendments amending them
+     * Regular amendments that are shown at an agenda item directly have no amendments listed below them,
+     * as amendments amending them are already listed below the motion.
+     *
+     * @param int[] $forbiddenStatuses
+     * @return Amendment[]
+     */
+    private static function getAmendmentsListedBelow(IMotion $imotion, array $forbiddenStatuses): array
+    {
+        if (is_a($imotion, Motion::class)) {
+            return IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($imotion->amendments, $forbiddenStatuses, true);
+        }
+        /** @var Amendment $imotion */
+        if ($imotion->getMyMotionType()->amendmentsOnly) {
+            return IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($imotion->amendingAmendments, $forbiddenStatuses, true);
+        }
+        return [];
     }
 
     /**
@@ -55,19 +77,16 @@ class Factory
                     $handledVotings[] = $votingBlock->id;
                 }
 
-                if (is_a($motion, Motion::class)) {
-                    $amendments = IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($motion->amendments, $forbiddenStatuses, true);
-                    foreach ($amendments as $amendment) {
-                        if ($handledIMotions->hasVotingItem($amendment)) {
+                foreach (self::getAmendmentsListedBelow($motion, $forbiddenStatuses) as $amendment) {
+                    if ($handledIMotions->hasVotingItem($amendment)) {
+                        continue;
+                    }
+                    if ($amendment->votingBlockId > 0 && $amendment->votingBlock) {
+                        $votingBlock = $amendment->votingBlock;
+                        if (in_array($votingBlock->id, $handledVotings)) {
                             continue;
                         }
-                        if ($amendment->votingBlockId > 0 && $amendment->votingBlock) {
-                            $votingBlock = $amendment->votingBlock;
-                            if (in_array($votingBlock->id, $handledVotings)) {
-                                continue;
-                            }
-                            $item->addVotingBlock($votingBlock, $this->includeInvisible, $handledIMotions);
-                        }
+                        $item->addVotingBlock($votingBlock, $this->includeInvisible, $handledIMotions);
                     }
                 }
             }
@@ -81,12 +100,9 @@ class Factory
                 $block->items[]   = $motion;
                 $handledIMotions->addVotingItem($motion);
 
-                if (is_a($motion, Motion::class)) {
-                    $amendments = IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($motion->amendments, $forbiddenStatuses, true);
-                    foreach ($amendments as $amendment) {
-                        $block->items[] = $amendment;
-                        $handledIMotions->addAmendment($amendment);
-                    }
+                foreach (self::getAmendmentsListedBelow($motion, $forbiddenStatuses) as $amendment) {
+                    $block->items[] = $amendment;
+                    $handledIMotions->addAmendment($amendment);
                 }
             }
             if (count($block->items) > 0) {
@@ -146,20 +162,17 @@ class Factory
                 $handledVotings[] = $votingBlock->id;
             }
 
-            if (is_a($imotion, Motion::class)) {
-                $amendments = IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($imotion->amendments, $forbiddenStatuses, true);
-                foreach ($amendments as $amendment) {
-                    if ($handledIMotions->hasVotingItem($amendment)) {
+            foreach (self::getAmendmentsListedBelow($imotion, $forbiddenStatuses) as $amendment) {
+                if ($handledIMotions->hasVotingItem($amendment)) {
+                    continue;
+                }
+                if ($amendment->votingBlockId && $amendment->votingBlock) {
+                    $votingBlock = $amendment->votingBlock;
+                    if (in_array($votingBlock->id, $handledVotings)) {
                         continue;
                     }
-                    if ($amendment->votingBlockId && $amendment->votingBlock) {
-                        $votingBlock = $amendment->votingBlock;
-                        if (in_array($votingBlock->id, $handledVotings)) {
-                            continue;
-                        }
-                        $item->addVotingBlock($votingBlock, $this->includeInvisible, $handledIMotions);
-                        $handledVotings[] = $votingBlock->id;
-                    }
+                    $item->addVotingBlock($votingBlock, $this->includeInvisible, $handledIMotions);
+                    $handledVotings[] = $votingBlock->id;
                 }
             }
 
@@ -169,13 +182,10 @@ class Factory
                 $handledIMotions->addVotingItem($imotion);
                 $block->items[] = $imotion;
             }
-            if (is_a($imotion, Motion::class)) {
-                $amendments = IMotionStatusEngine::filterAmendmentsByForbiddenStatuses($imotion->amendments, $forbiddenStatuses, true);
-                foreach ($amendments as $amendment) {
-                    if ($amendment->getLatestProposal()->isProposalPublic() || $this->includeInvisible) {
-                        $handledIMotions->addAmendment($amendment);
-                        $block->items[] = $amendment;
-                    }
+            foreach (self::getAmendmentsListedBelow($imotion, $forbiddenStatuses) as $amendment) {
+                if ($amendment->getLatestProposal()->isProposalPublic() || $this->includeInvisible) {
+                    $handledIMotions->addAmendment($amendment);
+                    $block->items[] = $amendment;
                 }
             }
             if (count($block->items) > 0) {
