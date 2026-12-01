@@ -1368,6 +1368,9 @@ class LayoutHelper
 
         $prevMotion = null;
         $nextMotion = null;
+        if (!$consultation) {
+            return ['prev' => null, 'next' => null];
+        }
 
         // Separate motions from resolutions for pagination
         $motionsOrResolutions = array_values(array_filter($consultation->motions, fn(Motion $itMotion) => $itMotion->isResolution() === $motion->isResolution()));
@@ -1389,7 +1392,8 @@ class LayoutHelper
             });
             $motions = \app\components\IMotionSorter::sortIMotions($motions, \app\components\IMotionSorter::SORT_TITLE_PREFIX);
         } else {
-            $motions = \app\components\MotionSorter::getSortedIMotionsFlat($consultation, $motionsOrResolutions);
+            $visibleMotions = \app\components\MotionSorter::filterVisibleOnHomePage($consultation, $motionsOrResolutions);
+            $motions = \app\components\MotionSorter::getSortedIMotionsFlat($consultation, $visibleMotions);
         }
         foreach ($motions as $idx => $itMotion) {
             if ($motion->id !== $itMotion->id) {

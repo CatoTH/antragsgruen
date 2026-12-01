@@ -718,10 +718,12 @@ class Motion extends IMotion implements IRSSItem
             return $cached;
         }
 
-        if ($this->getMyConsultation()->getSettings()->lineNumberingGlobal) {
-            $motions = IMotionStatusFilter::onlyUserVisible($this->getMyConsultation(), false)
+        $consultation = $this->getMyConsultation();
+        if ($consultation && $consultation->getSettings()->lineNumberingGlobal) {
+            $motions = IMotionStatusFilter::onlyUserVisible($consultation, false)
                                           ->getFilteredConsultationMotions();
-            $motionBlocks = MotionSorter::getSortedIMotions($this->getMyConsultation(), $motions);
+            $motions      = MotionSorter::filterVisibleOnHomePage($consultation, $motions);
+            $motionBlocks = MotionSorter::getSortedIMotions($consultation, $motions);
             $lineNo       = 1;
             foreach ($motionBlocks as $motions) {
                 foreach ($motions as $motion) {
