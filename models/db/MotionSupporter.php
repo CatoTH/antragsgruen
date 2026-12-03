@@ -100,6 +100,21 @@ class MotionSupporter extends ISupporter
 
     public static function createSupport(Motion $motion, ?User $user, string $name, string $orga, string $role, string $gender = '', bool $nonPublic = false, int $personType = ISupporter::PERSON_NATURAL): void
     {
+        $event = static::runWithLockedIMotion(
+            $motion,
+            fn () => self::createSupportWithinLock($motion, $user, $name, $orga, $role, $gender, nonPublic: $nonPublic, personType: $personType)
+        );
+
+        // Triggered after commit, as it may send e-mails
+        $event->supporter->trigger(MotionSupporter::EVENT_SUPPORTED, $event);
+    }
+
+    /**
+     * Must only be called within runWithLockedIMotion() for this motion.
+     * Returns the event that is to be triggered after the transaction has been committed.
+     */
+    private static function createSupportWithinLock(Motion $motion, ?User $user, string $name, string $orga, string $role, string $gender, bool $nonPublic, int $personType): MotionSupporterEvent
+    {
         $hadEnoughSupportersBefore = $motion->hasEnoughSupporters($motion->getMyMotionType()->getMotionSupportTypeClass());
 
         $maxPos = 0;
@@ -145,7 +160,7 @@ class MotionSupporter extends ISupporter
 
         $motion->refresh();
 
-        $support->trigger(MotionSupporter::EVENT_SUPPORTED, new MotionSupporterEvent($support, $hadEnoughSupportersBefore));
+        return new MotionSupporterEvent($support, $hadEnoughSupportersBefore);
     }
 
     /**
@@ -157,31 +172,42 @@ class MotionSupporter extends ISupporter
      */
     public static function createSupportFromRequest(Motion $motion, ?User $user, SupportRequest $request): bool
     {
-        if (!$motion->isSupportingPossibleAtThisStatus()) {
-            throw new Access('Not possible given the current motion status', 403);
-        }
-        if ($user) {
-            foreach ($motion->getInitiators() as $initiator) {
-                if ($initiator->userId === $user->id) {
-                    throw new Access('Initiators cannot support their own motion', 403);
+        $event = static::runWithLockedIMotion($motion, function () use ($motion, $user, $request): ?MotionSupporterEvent {
+            if (!$motion->isSupportingPossibleAtThisStatus()) {
+                throw new Access('Not possible given the current motion status', 403);
+            }
+            if ($user) {
+                foreach ($motion->getInitiators() as $initiator) {
+                    if ($initiator->userId === $user->id) {
+                        throw new Access('Initiators cannot support their own motion', 403);
+                    }
+                }
+                foreach ($motion->getSupporters(true) as $supporter) {
+                    if ($supporter->userId === $user->id) {
+                        return null;
+                    }
                 }
             }
-            foreach ($motion->getSupporters(true) as $supporter) {
-                if ($supporter->userId === $user->id) {
-                    return false;
-                }
+            if (!$motion->getMyMotionType()->getMotionSupportPolicy()->checkCurrUser(allowAdmins: false)) {
+                throw new Access('Supporting this motion is not possible', 403);
             }
+
+            $supportType = $motion->getMyMotionType()->getMotionSupportTypeClass();
+            $request->validate($supportType);
+
+            $event = self::createSupportWithinLock($motion, $user, $request->name, $request->organization ?? '', static::ROLE_SUPPORTER, $request->gender ?? '', nonPublic: (bool)$request->nonPublic, personType: $request->getPersonTypeDb());
+
+            ConsultationLog::logCurrUser($motion->getMyConsultation(), ConsultationLog::MOTION_SUPPORT, $motion->id);
+
+            return $event;
+        });
+
+        if (!$event) {
+            return false;
         }
-        if (!$motion->getMyMotionType()->getMotionSupportPolicy()->checkCurrUser(allowAdmins: false)) {
-            throw new Access('Supporting this motion is not possible', 403);
-        }
 
-        $supportType = $motion->getMyMotionType()->getMotionSupportTypeClass();
-        $request->validate($supportType);
-
-        static::createSupport($motion, $user, $request->name, $request->organization ?? '', static::ROLE_SUPPORTER, $request->gender ?? '', nonPublic: (bool)$request->nonPublic, personType: $request->getPersonTypeDb());
-
-        ConsultationLog::logCurrUser($motion->getMyConsultation(), ConsultationLog::MOTION_SUPPORT, $motion->id);
+        // Triggered after commit, as it may send e-mails
+        $event->supporter->trigger(MotionSupporter::EVENT_SUPPORTED, $event);
 
         return true;
     }
@@ -194,16 +220,18 @@ class MotionSupporter extends ISupporter
      */
     public static function revokeSupportFromRequest(Motion $motion, ?User $user, array $loginlessSupportedIds = []): void
     {
-        foreach ($motion->motionSupporters as $supp) {
-            if (($user && $supp->userId === $user->id) || in_array($supp->id, $loginlessSupportedIds)) {
-                if ($supp->role === static::ROLE_SUPPORTER && !$motion->isSupportingPossibleAtThisStatus()) {
-                    throw new Access('Not possible given the current motion status', 403);
+        static::runWithLockedIMotion($motion, function () use ($motion, $user, $loginlessSupportedIds): void {
+            foreach ($motion->motionSupporters as $supp) {
+                if (($user && $supp->userId === $user->id) || in_array($supp->id, $loginlessSupportedIds)) {
+                    if ($supp->role === static::ROLE_SUPPORTER && !$motion->isSupportingPossibleAtThisStatus()) {
+                        throw new Access('Not possible given the current motion status', 403);
+                    }
+                    $motion->unlink('motionSupporters', $supp, true);
                 }
-                $motion->unlink('motionSupporters', $supp, true);
             }
-        }
 
-        ConsultationLog::logCurrUser($motion->getMyConsultation(), ConsultationLog::MOTION_UNLIKE, $motion->id);
+            ConsultationLog::logCurrUser($motion->getMyConsultation(), ConsultationLog::MOTION_UNLIKE, $motion->id);
+        });
     }
 
     public static function checkOfficialSupportNumberReached(MotionSupporterEvent $event): void
