@@ -31,8 +31,10 @@ if ($hasPp && $hasPpAdminbox) {
     $layout->loadSelectize();
 }
 
-if ($controller->isRequestSet('backUrl') && $controller->isRequestSet('backTitle')) {
-    $layout->addBreadcrumb($controller->getRequestValue('backTitle'), $controller->getRequestValue('backUrl'));
+$backUrl = $controller->getRequestValue('backUrl');
+$backTitle = $controller->getRequestValue('backTitle');
+if (is_string($backUrl) && is_string($backTitle) && UrlHelper::isLocalUrl($backUrl)) {
+    $layout->addBreadcrumb($backTitle, $backUrl);
     $layout->addBreadcrumb($amendment->getShortTitle());
 } else {
     if (!$motionType->amendmentsOnly) {

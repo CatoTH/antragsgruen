@@ -1,5 +1,6 @@
 <?php
 
+use app\components\UrlHelper;
 use yii\helpers\Html;
 
 /**
@@ -13,8 +14,10 @@ $controller            = $this->context;
 $layout                = $controller->layoutParams;
 $layout->robotsNoindex = true;
 
-if ($controller->isRequestSet('backUrl') && $controller->isRequestSet('backTitle')) {
-    $layout->addBreadcrumb($controller->getRequestValue('backTitle'), $controller->getRequestValue('backUrl'));
+$backUrl = $controller->getRequestValue('backUrl');
+$backTitle = $controller->getRequestValue('backTitle');
+if (is_string($backUrl) && is_string($backTitle) && UrlHelper::isLocalUrl($backUrl)) {
+    $layout->addBreadcrumb($backTitle, $backUrl);
 }
 if (!$motion->getMyConsultation()->getForcedMotion()) {
     $layout->addBreadcrumb($motion->motionType->getTitleSingularForDisplay());
