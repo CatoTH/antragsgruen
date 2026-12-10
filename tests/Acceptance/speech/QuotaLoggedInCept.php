@@ -18,19 +18,13 @@ $I->dontSeeElement('.quotas');
 $I->executeJS('$("#hasSpeechLists").prop("checked", true).trigger("change");');
 $I->wait(0.1);
 $I->seeElement('.quotas');
-$I->dontSeeElement('.alternateSubqueuesSetting');
 $I->checkOption('#hasMultipleSpeechLists');
-$I->executeJS('$("#hasMultipleSpeechLists").trigger("change");');
-$I->seeElement('.alternateSubqueuesSetting');
-$I->dontSeeCheckboxIsChecked('#speechAlternateSubqueues');
-$I->checkOption('#speechAlternateSubqueues');
 $I->executeJS('$("#speechRequiresLogin").prop("checked", true).trigger("change");');
 $I->seeInField('.quotaName1 input', 'Offen / Männer');
 $I->fillField('.quotaName1 input', 'Offener Platz');
 // The fixture has the "Currently debated" module on, which would take the place of this widget
 $I->uncheckOption('#hasCurrentlyDebated');
 $page->saveForm();
-$I->seeCheckboxIsChecked('#speechAlternateSubqueues');
 
 $I->gotoConsultationHome();
 
@@ -54,8 +48,17 @@ $I->see('Offener Platz', '.waitingMultiple');
 $I->click('.currentSpeechFooter .speechAdminLink');
 $I->wait(0.1);
 
-$I->assertTrue($I->executeJS('return JSON.parse(document.querySelector(".manageSpeechQueueWidget").getAttribute("data-queue")).alternate_subqueues;'));
-$I->dontSeeElementInDOM('.settingsPolicy .alternateSubqueues');
+// Alternating subqueues is a per-queue setting, off by default
+$I->seeElementInDOM('.settingsPolicy .alternateSubqueues');
+$I->assertFalse($I->executeJS('return document.querySelector(".settingsPolicy .alternateSubqueues").checked;'));
+$I->executeJS('var chkbox = document.querySelector(".settingsPolicy .alternateSubqueues"), evt = document.createEvent("HTMLEvents"); chkbox.checked = true; evt.initEvent("change", false, true); chkbox.dispatchEvent(evt);');
+$I->wait(0.1);
+$I->reloadPage();
+$I->wait(0.1);
+$I->assertTrue($I->executeJS('return document.querySelector(".settingsPolicy .alternateSubqueues").checked;'));
+// Back to the count-based suggestions the rest of this test relies on
+$I->executeJS('var chkbox = document.querySelector(".settingsPolicy .alternateSubqueues"), evt = document.createEvent("HTMLEvents"); chkbox.checked = false; evt.initEvent("change", false, true); chkbox.dispatchEvent(evt);');
+$I->wait(0.1);
 
 $I->seeElement('.slotActive.inactive .nameNobody'); // Nobody is speaking
 $I->seeElement('.slotPlaceholder.inactive .nameNobody'); // Nobody is proposed

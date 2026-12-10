@@ -14,6 +14,7 @@ class SpeechQueueSettingsRequest
         public bool $allowCustomNames,
         public bool $showNames,
         public ?int $speakingTime = null,
+        public bool $alternateSubqueues = false,
     ) {
     }
 }
