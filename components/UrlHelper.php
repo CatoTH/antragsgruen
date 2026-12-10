@@ -325,24 +325,31 @@ class UrlHelper
         }
 
         $params = self::getParams();
-        $plainHost = parse_url($params->domainPlain);
-        if ($plainHost && isset($plainHost['host'])) {
-            $plainHost = strtolower($plainHost['host']) . (isset($plainHost['port']) ? ':' . $plainHost['port'] : '');
-            if ($host === $plainHost) {
-                return true;
-            }
+
+        return self::hostMatchesConfiguredDomain($host, $params->domainPlain)
+               || self::hostMatchesConfiguredDomain($host, $params->domainSubdomain);
+    }
+
+    /**
+     * Checks if the host (incl. port, lowercase) matches the host part of a configured domain like domainPlain or domainSubdomain.
+     * A subdomain placeholder in the host part matches any subdomain; a path in the configured domain is ignored.
+     */
+    private static function hostMatchesConfiguredDomain(string $host, ?string $configuredDomain): bool
+    {
+        if (!$configuredDomain) {
+            return false;
         }
 
-        if ($params->domainSubdomain) {
-            $preg = str_replace('<subdomain:[\\w_-]+>', 'SUBDOMAINPLACEHOLDER', $params->domainSubdomain);
-            $preg = preg_quote($preg, '/');
-            $preg = str_replace('SUBDOMAINPLACEHOLDER', '[\\w_-]+', $preg);
-            if (preg_match('/^' . $preg . '/iu', $scheme . '://' . $host . '/')) {
-                return true;
-            }
+        $domain = str_replace('<subdomain:[\\w_-]+>', 'subdomainplaceholder', $configuredDomain);
+        $parts = parse_url($domain);
+        if (!$parts || !isset($parts['host'])) {
+            return false;
         }
+        $configuredHost = strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
 
-        return false;
+        $preg = str_replace('subdomainplaceholder', '[\\w_-]+', preg_quote($configuredHost, '/'));
+
+        return preg_match('/^' . $preg . '$/', $host) === 1;
     }
 
     /**

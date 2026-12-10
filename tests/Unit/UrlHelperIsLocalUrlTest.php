@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use app\components\UrlHelper;
+use app\models\http\{RedirectResponse, SafeUrl};
 use app\models\settings\AntragsgruenApp;
 use Tests\Support\Helper\TestBase;
 use Yii;
@@ -71,5 +72,34 @@ class UrlHelperIsLocalUrlTest extends TestBase
     {
         $this->assertSame('/motion/1', UrlHelper::sanitizeLocalUrl('/motion/1', '/'));
         $this->assertSame('/', UrlHelper::sanitizeLocalUrl('https://evil.example/', '/'));
+    }
+
+    public function testConfiguredDomainsWithPathsAndPorts(): void
+    {
+        /** @var AntragsgruenApp $params */
+        $params = Yii::$app->params;
+        $params->domainPlain = 'http://localhost:8080/index-test.php';
+        $params->domainSubdomain = 'https://<subdomain:[\w_-]+>.antragsgruen.local/subdir/';
+
+        $this->assertTrue(UrlHelper::isLocalUrl('http://localhost:8080/index-test.php/std/motion/1'));
+        $this->assertFalse(UrlHelper::isLocalUrl('http://localhost/'));
+        $this->assertFalse(UrlHelper::isLocalUrl('http://localhost:8081/'));
+        $this->assertTrue(UrlHelper::isLocalUrl('https://std.antragsgruen.local/'));
+        $this->assertTrue(UrlHelper::isLocalUrl('https://std.antragsgruen.local/subdir/std/motion/1'));
+        $this->assertFalse(UrlHelper::isLocalUrl('https://std.evil.antragsgruen.local.example/'));
+        $this->assertFalse(UrlHelper::isLocalUrl('https://antragsgruen.local/'));
+    }
+
+    public function testRedirectResponse(): void
+    {
+        $this->assertSame('/motion/1', (new RedirectResponse('/motion/1'))->getUrl());
+        $this->assertSame('https://std.antragsgruen.local/x', (new RedirectResponse('https://std.antragsgruen.local/x'))->getUrl());
+        $this->assertSame('https://current.example.org/x', (new RedirectResponse('https://current.example.org/x'))->getUrl());
+        $this->assertSame('/', (new RedirectResponse('https://evil.example/'))->getUrl());
+        $this->assertSame('/', (new RedirectResponse('//evil.example/'))->getUrl());
+        $this->assertSame('/', (new RedirectResponse('/\\evil.example/'))->getUrl());
+        $this->assertSame('/', (new RedirectResponse('javascript:alert(1)'))->getUrl());
+        $this->assertSame('/', (new RedirectResponse(''))->getUrl());
+        $this->assertSame('https://evil.example/', (new RedirectResponse(new SafeUrl('https://evil.example/')))->getUrl());
     }
 }
