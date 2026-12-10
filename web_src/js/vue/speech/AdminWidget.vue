@@ -40,6 +40,12 @@
                   > <template v-t="['speech', 'admin_prefer_nonspeak']"></template>
               </label>
             </li>
+            <li class="checkbox" v-if="queue.subqueues.length > 1">
+              <label @click="$event.stopPropagation()">
+                <input type="checkbox" class="alternateSubqueues" v-model="queue.settings.alternate_subqueues" @change="settingsChanged()"
+                  > <template v-t="['speech', 'admin_alternate_subqueues']"></template>
+              </label>
+            </li>
             <li class="checkbox">
               <label @click="$event.stopPropagation()">
                 <input type="checkbox" class="showNames" v-model="queue.settings.show_names" @change="settingsChanged()"
@@ -287,7 +293,35 @@ export default {
       });
       return active.length > 0 ? active[0] : null;
     },
+    alternatingProposal: function () {
+      // Suggests the next applicant without making up turns missed while a subqueue was empty.
+      const subqueues = this.queue.subqueues;
+      if (subqueues.length === 0) {
+        return null;
+      }
+
+      // Slots are ordered by position by the API. A point of order does not consume a turn.
+      const lastOrdinarySlot = this.queue.slots.filter(slot => !slot.is_point_of_order).at(-1);
+      // The API uses null for a slot in the automatic subqueue, but -1 for its placeholder.
+      const lastIndex = lastOrdinarySlot
+        ? subqueues.findIndex(subqueue => subqueue.id === (lastOrdinarySlot.subqueue.id ?? -1))
+        : -1;
+      const firstIndex = (lastIndex + 1) % subqueues.length;
+
+      for (let offset = 0; offset < subqueues.length; offset++) {
+        const subqueue = subqueues[(firstIndex + offset) % subqueues.length];
+        if (subqueue.applied.length > 0) {
+          return subqueue.applied[0];
+        }
+      }
+
+      return null;
+    },
     slotProposal: function () {
+      if (this.queue.settings.alternate_subqueues) {
+        return this.alternatingProposal;
+      }
+
       const prevSpeakerNums = {};
       this.queue.slots.forEach(function (slot) {
         if (prevSpeakerNums[slot.subqueue.id] === undefined) {
@@ -425,6 +459,7 @@ export default {
         is_open: this.queue.settings.is_open,
         is_open_poo: this.queue.settings.is_open_poo,
         prefer_nonspeaker: this.queue.settings.prefer_nonspeaker,
+        alternate_subqueues: this.queue.settings.alternate_subqueues,
         allow_custom_names: this.queue.settings.allow_custom_names,
         show_names: this.queue.settings.show_names,
         speaking_time: (this.hasSpeakingTime ? (this.speakingTime > 0 ? parseInt(this.speakingTime, 10) : 60) : null),
