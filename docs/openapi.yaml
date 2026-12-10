@@ -3752,7 +3752,7 @@ components:
           example: 120
         alternate_subqueues:
           type: boolean
-          description: Alternate the available subqueues when proposing the next speaker, without making up turns missed while a subqueue was empty. Defaults to false.
+          description: Alternate the available subqueues when proposing the next speaker, without making up turns missed while a subqueue was empty. If omitted, the current value is left unchanged.
           example: false
 
     SpeechCreateItemRequest:

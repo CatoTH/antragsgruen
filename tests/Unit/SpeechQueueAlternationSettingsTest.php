@@ -31,12 +31,15 @@ class SpeechQueueAlternationSettingsTest extends TestBase
         $this->assertTrue(json_decode($json, true, 512, JSON_THROW_ON_ERROR)['alternate_subqueues']);
     }
 
-    public function testSettingsRequestWithoutTheFieldKeepsItDisabled(): void
+    /**
+     * Clients that do not know the setting yet omit it - which must not reset it (see SpeechController).
+     */
+    public function testSettingsRequestWithoutTheFieldLeavesItUnset(): void
     {
         $body = '{"is_active":true,"is_open":true,"is_open_poo":false,"prefer_nonspeaker":false,"allow_custom_names":true,"show_names":true,"speaking_time":null}';
         /** @var SpeechQueueSettingsRequest $request */
         $request = Tools::getSerializer()->deserialize($body, SpeechQueueSettingsRequest::class, 'json');
-        $this->assertFalse($request->alternateSubqueues);
+        $this->assertNull($request->alternateSubqueues);
 
         $body = str_replace('"show_names":true', '"show_names":true,"alternate_subqueues":true', $body);
         /** @var SpeechQueueSettingsRequest $request */

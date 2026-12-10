@@ -205,7 +205,10 @@ class SpeechController extends RestBase
         $settings->isOpenPoo = $request->isOpenPoo;
         $settings->allowCustomNames = $request->allowCustomNames;
         $settings->preferNonspeaker = $request->preferNonspeaker;
-        $settings->alternateSubqueues = $request->alternateSubqueues;
+        if ($request->alternateSubqueues !== null) {
+            // Optional, so that clients not knowing this setting yet do not reset it
+            $settings->alternateSubqueues = $request->alternateSubqueues;
+        }
         $settings->showNames = $request->showNames;
         $settings->speakingTime = (($request->speakingTime !== null && $request->speakingTime > 0) ? $request->speakingTime : null);
         $queue->setSettings($settings);
