@@ -49,8 +49,10 @@ if (
         $layout->addBreadcrumb(Yii::t('admin', 'bread_tag'), UrlHelper::createUrl(['/consultation/tags-motions', 'tagId' => $motion->tags[0]->id]));
     }
 }
-if ($controller->isRequestSet('backUrl') && $controller->isRequestSet('backTitle')) {
-    $layout->addBreadcrumb($controller->getRequestValue('backTitle'), $controller->getRequestValue('backUrl'));
+$backUrl = $controller->getRequestValue('backUrl');
+$backTitle = $controller->getRequestValue('backTitle');
+if (is_string($backUrl) && is_string($backTitle) && UrlHelper::isLocalUrl($backUrl)) {
+    $layout->addBreadcrumb($backTitle, $backUrl);
 }
 if (!$motion->getMyConsultation()->getForcedMotion()) {
     $layout->addBreadcrumb($motion->getBreadcrumbTitle());

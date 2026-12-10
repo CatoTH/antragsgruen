@@ -289,6 +289,70 @@ class UrlHelper
         return self::createUrl($params, $amendmentComment->getIMotion()->getMyConsultation());
     }
 
+    /**
+     * Checks if a user-provided URL (e.g. a backUrl request parameter) points to this installation,
+     * so it may be used as a link target or redirect target.
+     * Accepted are:
+     * - Root-relative paths ("/consultation/motion"), but not protocol-relative URLs ("//evil.example")
+     * - Absolute http(s) URLs to the current host, the main domain or one of the subdomains of this installation
+     * Rejected are especially other schemes like javascript: or data:, and foreign hosts (open redirects).
+     */
+    public static function isLocalUrl(string $url): bool
+    {
+        // Browsers ignore / normalize some characters (control characters, whitespace, backslashes),
+        // which could be used to circumvent the checks below, e.g. "/\evil.example" or "java\tscript:".
+        if ($url === '' || preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//');
+        }
+
+        $parts = parse_url($url);
+        if (!$parts || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+        $scheme = strtolower($parts['scheme']);
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        $host = strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+
+        $currentHost = $_SERVER['HTTP_HOST'] ?? null;
+        if ($currentHost !== null && $host === strtolower($currentHost)) {
+            return true;
+        }
+
+        $params = self::getParams();
+        $plainHost = parse_url($params->domainPlain);
+        if ($plainHost && isset($plainHost['host'])) {
+            $plainHost = strtolower($plainHost['host']) . (isset($plainHost['port']) ? ':' . $plainHost['port'] : '');
+            if ($host === $plainHost) {
+                return true;
+            }
+        }
+
+        if ($params->domainSubdomain) {
+            $preg = str_replace('<subdomain:[\\w_-]+>', 'SUBDOMAINPLACEHOLDER', $params->domainSubdomain);
+            $preg = preg_quote($preg, '/');
+            $preg = str_replace('SUBDOMAINPLACEHOLDER', '[\\w_-]+', $preg);
+            if (preg_match('/^' . $preg . '/iu', $scheme . '://' . $host . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the given user-provided URL if it points to this installation (see isLocalUrl), otherwise the fallback.
+     */
+    public static function sanitizeLocalUrl(string $url, string $fallback): string
+    {
+        return (self::isLocalUrl($url) ? $url : $fallback);
+    }
+
     public static function getCurrentScheme(): string
     {
         // Needs to be equal to Yii2's web/Request.php
