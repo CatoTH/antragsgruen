@@ -206,6 +206,21 @@ class SpeechQueue extends ActiveRecord
         $queue->agendaItemId   = null;
         $queue->isActive       = ($activate ? 1 : 0);
         $queue->settings       = null;
+
+        // Speaking lists of one consultation usually follow the same rules, so a new one starts with the
+        // policy settings of the most recently created one. Whether it is open is decided per list.
+        /** @var SpeechQueue|null $previousQueue */
+        $previousQueue = SpeechQueue::find()
+            ->where(['consultationId' => $consultation->id])
+            ->orderBy(['id' => SORT_DESC])
+            ->one();
+        if ($previousQueue && $previousQueue->settings !== null) {
+            $settings = new SpeechQueueSettings($previousQueue->settings);
+            $settings->isOpen = false;
+            $settings->isOpenPoo = false;
+            $queue->setSettings($settings);
+        }
+
         $queue->save();
 
         foreach ($consultation->getSettings()->speechListSubqueues as $i => $name) {
