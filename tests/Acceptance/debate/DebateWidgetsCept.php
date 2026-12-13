@@ -8,9 +8,9 @@ $I = new AcceptanceTester($scenario);
 $I->populateDBData1();
 
 // Tabs of the moderation widget: Debated Motion / Speaking List / Ongoing Voting / Protocol
-$tabDebated = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(1)';
-$tabSpeech  = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(2)';
-$tabVoting  = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(3)';
+$tabDebated = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(1)';
+$tabSpeech  = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(2)';
+$tabVoting  = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(3)';
 
 // The std-parteitag fixture ships with the feature enabled and an ongoing debate on motion A2 ("O’zapft is!").
 // Admins see the moderation widget (.currentDebateAdmin); regular users/guests see the inline widget.
