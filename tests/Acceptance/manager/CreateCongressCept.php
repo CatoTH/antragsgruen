@@ -57,7 +57,7 @@ $I->click('#panelAmendWho .value-3');
 $I->click('#panelAmendWho button.btn-next');
 
 $I->click('#panelAmendDeadline .value-1');
-$I->fillField('#panelAmendDeadline .value-1 .date input', '30.11.2026 20:00');
+$I->fillField('#panelAmendDeadline .value-1 .date input', '30.11.2028 20:00');
 $I->click('#panelAmendDeadline button.btn-next');
 
 $I->click('#panelAmendScreening .value-1');
@@ -95,7 +95,7 @@ $I->see('Hallo auf Antragsgrün');
 $I->see('Test-Congress', 'h1');
 $I->see('Tagesordnung', '.agendaItem');
 $I->see('Änderungs&shy;anträge', '.deadlineCircle');
-$I->see('30.11.2026 20:00', '.deadlineCircle');
+$I->see('30.11.2028 20:00', '.deadlineCircle');
 
 $I->seeElement('#documentsLink');
 $I->seeElement('#votingsLink');
