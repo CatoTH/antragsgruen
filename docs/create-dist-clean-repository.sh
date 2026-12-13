@@ -35,7 +35,10 @@ rm -R vendor/bower-asset
 rm -Rf vendor/s1syphos/php-simple-captcha/demo/
 rm -Rf vendor/s1syphos/php-simple-captcha/tests/
 rm -Rf vendor/tecnickcom/tc-lib-pdf/doc
+rm -Rf vendor/tecnickcom/tcpdf/test
 rm -Rf vendor/guzzlehttp/promises/docs
+rm -Rf vendor/phpoffice/wmf/docs
+rm -Rf vendor/phpoffice/wmf/tests
 find vendor/ -name "README.md" -exec rm {} \;
 find vendor/ -name "README" -exec rm {} \;
 find vendor/ -name "CHANGELOG.md" -exec rm {} \;
