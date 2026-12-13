@@ -83,6 +83,14 @@ final class RequestContext
     }
 
     /**
+     * The URL of the current request, relative to the host, including the query string.
+     */
+    public static function getCurrentUrl(): string
+    {
+        return self::getWebRequest()->getUrl();
+    }
+
+    /**
      * True if the request currently being handled is served by the REST API.
      *
      * The API is stateless: it authenticates by JWT alone (see RestBase::beforeAction()) and must
