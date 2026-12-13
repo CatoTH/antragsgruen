@@ -132,6 +132,38 @@ class SpeechQueueApiTest extends DBTestBase
     }
 
     /**
+     * A new list starts with the policy settings of the previously created one, but closed.
+     */
+    public function testNewQueueCopiesSettingsOfThePreviousQueue(): void
+    {
+        /** @var Consultation $consultation */
+        $consultation = Consultation::findOne(1);
+
+        $previous = SpeechQueue::createWithSubqueues($consultation, false);
+        $settings = $previous->getSettings();
+        $settings->isOpen = true;
+        $settings->isOpenPoo = true;
+        $settings->preferNonspeaker = true;
+        $settings->alternateSubqueues = true;
+        $settings->showNames = false;
+        $settings->speakingTime = 90;
+        $previous->setSettings($settings);
+        $previous->save();
+
+        $queue = SpeechQueue::createWithSubqueues($consultation, false);
+        /** @var SpeechQueue $reloaded */
+        $reloaded = SpeechQueue::findOne($queue->id);
+        $copied = $reloaded->getSettings();
+
+        $this->assertTrue($copied->preferNonspeaker);
+        $this->assertTrue($copied->alternateSubqueues);
+        $this->assertFalse($copied->showNames);
+        $this->assertSame(90, $copied->speakingTime);
+        $this->assertFalse($copied->isOpen);
+        $this->assertFalse($copied->isOpenPoo);
+    }
+
+    /**
      * Without another active list there is nothing to name, and the field stays null in both forms.
      */
     public function testNoOtherActiveQueue(): void
