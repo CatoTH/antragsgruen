@@ -82,7 +82,8 @@ class StdHooks extends Hooks
         if (count($this->layout->breadcrumbs) > 0 && $showBreadcrumbs) {
             $out .= '<nav aria-label="' . Html::encodeTranslationForAttribute(\Yii::t('base', 'aria_breadcrumb')) . '"><ol class="breadcrumb">';
             foreach ($this->layout->breadcrumbs as $link => $name) {
-                if ($link === '' || is_numeric($link)) {
+                if ($link === '' || is_numeric($link) || !preg_match('/^(https?:\/\/|\/|\?|#|[\w.\-~%]+(\/|$))/iu', $link)) {
+                    // No link, or a link with a potentially dangerous scheme (e.g. javascript:)
                     $out .= '<li>' . Html::encode($name) . '</li>';
                 } else {
                     if ($link === UrlHelper::homeUrl()) {
