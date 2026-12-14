@@ -130,6 +130,21 @@ class MotionSorter
         return true;
     }
 
+    /**
+     * Removes motions / amendments that are not to be listed publicly: user-invisible or modified ones,
+     * and motions replaced by a newer visible version.
+     *
+     * @param IMotion[] $imotions
+     * @return IMotion[]
+     */
+    public static function filterVisibleOnHomePage(Consultation $consultation, array $imotions): array
+    {
+        $invisible   = $consultation->getStatuses()->getInvisibleMotionStatuses();
+        $invisible[] = IMotion::STATUS_MODIFIED;
+
+        return array_values(array_filter($imotions, fn(IMotion $imotion) => self::imotionIsVisibleOnHomePage($imotion, $invisible)));
+    }
+
     public static function resolutionIsVisibleOnHomePage(IMotion $motion): bool
     {
         if (!is_a($motion, Motion::class)) {
@@ -228,15 +243,10 @@ class MotionSorter
             $motionIdsToBeSorted[] = self::getSortId($imotion);
         }
 
-        $statuses = $consultation->getStatuses()->getInvisibleMotionStatuses();
         $items = ConsultationAgendaItem::getSortedFromConsultation($consultation);
         foreach ($items as $agendaItem) {
-            $agendaMotions = $agendaItem->getMyIMotions(IMotionStatusFilter::onlyUserVisible($consultation, true));
-            foreach ($agendaMotions as $agendaMotion) {
+            foreach ($agendaItem->getMyIMotions() as $agendaMotion) {
                 if (!in_array(self::getSortId($agendaMotion), $motionIdsToBeSorted)) {
-                    continue;
-                }
-                if (!self::imotionIsVisibleOnHomePage($agendaMotion, $statuses)) {
                     continue;
                 }
                 if (!isset($motionsSorted['agenda' . $agendaItem->id])) {

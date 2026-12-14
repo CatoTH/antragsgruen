@@ -10,7 +10,7 @@ use Tests\Support\AcceptanceTester;
 $I = new AcceptanceTester($scenario);
 $I->populateDBData1();
 
-$tabVoting = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(3)';
+$tabVoting = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(3)';
 $embedded = '.currentDebateAdmin .votingTab .embeddedVotingAdmin';
 
 $I->wantTo('create a voting for the debated item');

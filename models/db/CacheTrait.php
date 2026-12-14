@@ -23,6 +23,16 @@ trait CacheTrait
         return $this->cacheObj;
     }
 
+    /**
+     * refresh() reloads the `cache` column, so the deserialized copy has to be dropped as well.
+     * Otherwise, a later flushCacheItems() would write the outdated in-memory copy back to the database.
+     */
+    public function afterRefresh(): void
+    {
+        parent::afterRefresh();
+        $this->cacheObj = null;
+    }
+
     public function flushCache(bool $save = true): void
     {
         $this->cache    = '';

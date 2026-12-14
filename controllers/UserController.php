@@ -53,9 +53,7 @@ class UserController extends Base
     {
         $this->layout = 'column2';
 
-        if ($backUrl === '') {
-            $backUrl = '/';
-        }
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, '/');
 
         $usernamePasswordForm = new LoginUsernamePasswordForm(RequestContext::getSession(), User::getExternalAuthenticator());
 
@@ -143,9 +141,7 @@ class UserController extends Base
             return new RedirectResponse(UrlHelper::createUrl('/user/login'));
         }
 
-        if ($backUrl === '') {
-            $backUrl = '/';
-        }
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, '/');
 
         $error = null;
         if ($this->isPostSet('2fa') && trim($this->getPostValue('2fa'))) {
@@ -190,9 +186,7 @@ class UserController extends Base
             return new RedirectResponse(UrlHelper::createUrl('/user/login'));
         }
 
-        if ($backUrl === '') {
-            $backUrl = '/';
-        }
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, '/');
 
         $error = null;
         if ($this->isPostSet('set2fa') && trim($this->getPostValue('set2fa'))) {
@@ -223,9 +217,7 @@ class UserController extends Base
 
     public function actionLoginForcePwdChange(string $backUrl = ''): ResponseInterface
     {
-        if ($backUrl === '') {
-            $backUrl = '/';
-        }
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, '/');
 
         $usernamePasswordForm = new LoginUsernamePasswordForm(RequestContext::getSession(), User::getExternalAuthenticator());
         $sessionUser = $usernamePasswordForm->getOngoingPwdChangeSession();
@@ -269,6 +261,7 @@ class UserController extends Base
 
     public function actionConfirmregistration(string $backUrl = '', string $email = ''): ResponseInterface
     {
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, '');
         $msgError = '';
         $prefillCode = '';
         $usernamePasswordForm = new LoginUsernamePasswordForm(RequestContext::getSession(), User::getExternalAuthenticator());
@@ -331,6 +324,7 @@ class UserController extends Base
         if ($backUrl === '') {
             $backUrl = $this->getHttpRequest()->post('backUrl', UrlHelper::homeUrl());
         }
+        $backUrl = UrlHelper::sanitizeLocalUrl(is_string($backUrl) ? $backUrl : '', UrlHelper::homeUrl() ?? '/');
 
         foreach (AntragsgruenApp::getActivePlugins() as $plugin) {
             if ($loginProvider = $plugin::getDedicatedLoginProvider()) {
@@ -358,9 +352,7 @@ class UserController extends Base
     {
         LanguageTools::setCurrentLanguage($language);
 
-        if ($backUrl === '') {
-            $backUrl = UrlHelper::homeUrl() ?? '/';
-        }
+        $backUrl = UrlHelper::sanitizeLocalUrl($backUrl, UrlHelper::homeUrl() ?? '/');
 
         return new RedirectResponse($backUrl, RedirectResponse::REDIRECT_FOUND);
     }

@@ -7,8 +7,8 @@ use Tests\Support\AcceptanceTester;
 $I = new AcceptanceTester($scenario);
 $I->populateDBData1();
 
-$tabDebated = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(1)';
-$tabVoting  = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(3)';
+$tabDebated = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(1)';
+$tabVoting  = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(3)';
 
 // The std-parteitag fixture ships with an ongoing debate on motion A2 ("O’zapft is!"), which has no
 // speaking list and no voting yet - so the debated tab offers the "Activate" / "Create" variants.

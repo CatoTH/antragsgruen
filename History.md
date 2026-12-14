@@ -1,8 +1,16 @@
 # Version history
 
-### Version 4.18.2 [not released yet]
+### Version 4.18.2 (2026-12-13)
 
 - Support multiple speaking lists on the home page in parallel.
+- Security: A previously possible XSS attack is now prevented. Thanks for the report to: Mehmet Kösece (GitHub: @KoseceMehmet).
+- Bugfix: The ODS export links for proposed procedures did not work.
+- Bugfix: It was not possible to disable pagination for motions / amendments.
+- Bugfix: Amendments to statute amendments were not shown on the internal proposed procedure list.
+- Bugfix: The previous/next pagination links could sometimes show links to invisible motions.
+- Bugfix: prevent a race condition that could have allowed supporting multiple times on overloaded servers.
+- Bugfix: URLs with a trailing slash like "/site/" were not found. The application now normalizes them, redirecting to the canonical URL.
+
 
 ### Version 4.18.1 (2026-11-02)
 

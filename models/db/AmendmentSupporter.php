@@ -99,6 +99,21 @@ class AmendmentSupporter extends ISupporter
 
     public static function createSupport(Amendment $amendment, ?User $user, string $name, string $orga, string $role, string $gender = '', bool $nonPublic = false, int $personType = ISupporter::PERSON_NATURAL): void
     {
+        $event = self::runWithLockedIMotion(
+            $amendment,
+            fn () => self::createSupportWithinLock($amendment, $user, $name, $orga, $role, $gender, nonPublic: $nonPublic, personType: $personType)
+        );
+
+        // Triggered after commit, as it may send e-mails
+        $event->supporter->trigger(AmendmentSupporter::EVENT_SUPPORTED, $event);
+    }
+
+    /**
+     * Must only be called within runWithLockedIMotion() for this amendment.
+     * Returns the event that is to be triggered after the transaction has been committed.
+     */
+    private static function createSupportWithinLock(Amendment $amendment, ?User $user, string $name, string $orga, string $role, string $gender, bool $nonPublic, int $personType): AmendmentSupporterEvent
+    {
         $hadEnoughSupportersBefore = $amendment->hasEnoughSupporters($amendment->getMyMotionType()->getAmendmentSupportTypeClass());
 
         $maxPos = 0;
@@ -145,7 +160,7 @@ class AmendmentSupporter extends ISupporter
         $amendment->refresh();
         $amendment->flushCacheWithChildren(null);
 
-        $support->trigger(AmendmentSupporter::EVENT_SUPPORTED, new AmendmentSupporterEvent($support, $hadEnoughSupportersBefore));
+        return new AmendmentSupporterEvent($support, $hadEnoughSupportersBefore);
     }
 
     /**
@@ -157,31 +172,42 @@ class AmendmentSupporter extends ISupporter
      */
     public static function createSupportFromRequest(Amendment $amendment, ?User $user, SupportRequest $request): bool
     {
-        if (!$amendment->isSupportingPossibleAtThisStatus()) {
-            throw new Access('Not possible given the current amendment status', 403);
-        }
-        if ($user) {
-            foreach ($amendment->getInitiators() as $initiator) {
-                if ($initiator->userId === $user->id) {
-                    throw new Access('Initiators cannot support their own amendment', 403);
+        $event = self::runWithLockedIMotion($amendment, function () use ($amendment, $user, $request): ?AmendmentSupporterEvent {
+            if (!$amendment->isSupportingPossibleAtThisStatus()) {
+                throw new Access('Not possible given the current amendment status', 403);
+            }
+            if ($user) {
+                foreach ($amendment->getInitiators() as $initiator) {
+                    if ($initiator->userId === $user->id) {
+                        throw new Access('Initiators cannot support their own amendment', 403);
+                    }
+                }
+                foreach ($amendment->getSupporters(true) as $supporter) {
+                    if ($supporter->userId === $user->id) {
+                        return null;
+                    }
                 }
             }
-            foreach ($amendment->getSupporters(true) as $supporter) {
-                if ($supporter->userId === $user->id) {
-                    return false;
-                }
+            if (!$amendment->getMyMotion()->motionType->getAmendmentSupportPolicy()->checkCurrUser(allowAdmins: false)) {
+                throw new Access('Supporting this amendment is not possible', 403);
             }
+
+            $supportType = $amendment->getMyMotion()->motionType->getAmendmentSupportTypeClass();
+            $request->validate($supportType);
+
+            $event = self::createSupportWithinLock($amendment, $user, $request->name, $request->organization ?? '', self::ROLE_SUPPORTER, $request->gender ?? '', nonPublic: (bool)$request->nonPublic, personType: $request->getPersonTypeDb());
+
+            ConsultationLog::logCurrUser($amendment->getMyConsultation(), ConsultationLog::AMENDMENT_SUPPORT, $amendment->id);
+
+            return $event;
+        });
+
+        if (!$event) {
+            return false;
         }
-        if (!$amendment->getMyMotion()->motionType->getAmendmentSupportPolicy()->checkCurrUser(allowAdmins: false)) {
-            throw new Access('Supporting this amendment is not possible', 403);
-        }
 
-        $supportType = $amendment->getMyMotion()->motionType->getAmendmentSupportTypeClass();
-        $request->validate($supportType);
-
-        self::createSupport($amendment, $user, $request->name, $request->organization ?? '', self::ROLE_SUPPORTER, $request->gender ?? '', nonPublic: (bool)$request->nonPublic, personType: $request->getPersonTypeDb());
-
-        ConsultationLog::logCurrUser($amendment->getMyConsultation(), ConsultationLog::AMENDMENT_SUPPORT, $amendment->id);
+        // Triggered after commit, as it may send e-mails
+        $event->supporter->trigger(AmendmentSupporter::EVENT_SUPPORTED, $event);
 
         return true;
     }
@@ -194,17 +220,19 @@ class AmendmentSupporter extends ISupporter
      */
     public static function revokeSupportFromRequest(Amendment $amendment, ?User $user, array $loginlessSupportedIds = []): void
     {
-        foreach ($amendment->amendmentSupporters as $supp) {
-            if (($user && $supp->userId === $user->id) || in_array($supp->id, $loginlessSupportedIds)) {
-                if ($supp->role === self::ROLE_SUPPORTER && !$amendment->isSupportingPossibleAtThisStatus()) {
-                    throw new Access('Not possible given the current amendment status', 403);
+        self::runWithLockedIMotion($amendment, function () use ($amendment, $user, $loginlessSupportedIds): void {
+            foreach ($amendment->amendmentSupporters as $supp) {
+                if (($user && $supp->userId === $user->id) || in_array($supp->id, $loginlessSupportedIds)) {
+                    if ($supp->role === self::ROLE_SUPPORTER && !$amendment->isSupportingPossibleAtThisStatus()) {
+                        throw new Access('Not possible given the current amendment status', 403);
+                    }
+                    $amendment->unlink('amendmentSupporters', $supp, true);
                 }
-                $amendment->unlink('amendmentSupporters', $supp, true);
             }
-        }
-        $amendment->flushCacheWithChildren(null);
+            $amendment->flushCacheWithChildren(null);
 
-        ConsultationLog::logCurrUser($amendment->getMyConsultation(), ConsultationLog::AMENDMENT_UNLIKE, $amendment->id);
+            ConsultationLog::logCurrUser($amendment->getMyConsultation(), ConsultationLog::AMENDMENT_UNLIKE, $amendment->id);
+        });
     }
 
     public static function checkOfficialSupportNumberReached(AmendmentSupporterEvent $event): void

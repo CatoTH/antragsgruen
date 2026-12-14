@@ -39,6 +39,46 @@ abstract class ISupporter extends ActiveRecord
     public const EXTRA_DATA_FIELD_NON_PUBLIC = 'nonPublic';
 
     /**
+     * Runs the callback inside a transaction holding a row lock (SELECT ... FOR UPDATE) on the given motion/amendment.
+     * This serializes concurrent support/like/dislike/revoke requests for the same motion/amendment, so that
+     * check-then-insert sequences (e.g. "has this user already supported it?") cannot race.
+     *
+     * The lock is taken as the first statement of the transaction, and the motion/amendment is reloaded afterwards
+     * (which also drops already-loaded relations like the supporter list), so the callback sees the latest committed state.
+     *
+     * Side effects that must not happen on rollback (e.g. sending e-mails) should be performed after this method returns.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    protected static function runWithLockedIMotion(IMotion $imotion, callable $callback): mixed
+    {
+        $db = $imotion::getDb();
+        $transaction = $db->beginTransaction();
+        try {
+            $db->createCommand(
+                'SELECT id FROM ' . $db->quoteTableName($imotion::tableName()) . ' WHERE id = :id FOR UPDATE',
+                [':id' => $imotion->id]
+            )->queryScalar();
+            $imotion->refresh();
+
+            $result = $callback();
+
+            $transaction->commit();
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            throw $e;
+        }
+
+        // Flushed again after commit: a concurrent reader might have re-cached the pre-commit state
+        // between the flush inside the transaction and the commit.
+        $imotion->onSupportersChanged();
+
+        return $result;
+    }
+
+    /**
      * @return string[]
      */
     public static function getRoles(): array

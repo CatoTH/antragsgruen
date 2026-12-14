@@ -34,7 +34,7 @@ class IPdfWriter extends \TCPDF
         $css = <<<CSS
             blockquote {
                 margin-left: 9.5mm;
-                padding-left: 4mm;
+                padding-left: 3mm;
                 border-left: 1mm dotted #cccccc;
                 color: #444444;
             }

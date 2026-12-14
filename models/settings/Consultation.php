@@ -204,7 +204,7 @@ class Consultation implements \JsonSerializable
     public function saveConsultationForm(array $formdata, array $affectedFields): void
     {
         if (in_array('forceMotion', $affectedFields)) {
-            if (isset($formdata['singleMotionMode'])) {
+            if (isset($formdata['singleMotionMode']) && isset($formdata['forceMotion'])) {
                 $formdata['forceMotion'] = (int)$formdata['forceMotion'];
             } else {
                 $formdata['forceMotion'] = null;

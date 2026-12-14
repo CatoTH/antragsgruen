@@ -12,7 +12,7 @@ use Tests\Support\AcceptanceTester;
 $I = new AcceptanceTester($scenario);
 $I->populateDBData1();
 
-$tabVoting = '.currentDebateAdmin .debateAdminTabs .tab:nth-of-type(3)';
+$tabVoting = '.currentDebateAdmin .debateAdminTabs button.tab:nth-of-type(3)';
 
 $I->wantTo('create a group that may moderate debates but not administer votings');
 $I->loginAndGotoStdAdminPage()->gotoUserAdministration();
