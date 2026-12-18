@@ -422,7 +422,7 @@ class Layout
                 return false;
             case \app\models\settings\Consultation::ROBOTS_ONLY_HOME:
             default:
-                if ($action->controller->id === 'consultation' && $action->id === 'home') {
+                if ($action->controller?->id === 'consultation' && $action->id === 'home') {
                     return true;
                 } else {
                     return false;

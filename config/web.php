@@ -82,10 +82,6 @@ $config = yii\helpers\ArrayHelper::merge(
                 'enableAutoLogin' => true,
                 'identityCookie' => array_merge($cookieSettings, ['name' => '_identity']),
             ],
-            'authClientCollection' => [
-                'class'   => 'yii\authclient\Collection',
-                'clients' => $params->authClientCollection,
-            ],
             'request'              => [
                 'cookieValidationKey' => $params->randomSeed,
                 'csrfCookie'          => $cookieSettings,

@@ -326,7 +326,7 @@ class SecondFactorAuthentication
                          ->build();
     }
 
-    public function onPageView(string $controller, string $actionId): void
+    public function onPageView(string $controller, ?string $actionId): void
     {
         if (isset(self::IMPLICITLY_CALLED_URLS[$controller]) && in_array($actionId, self::IMPLICITLY_CALLED_URLS[$controller])) {
             // Could be an implicit load of custom CSS or a logo
