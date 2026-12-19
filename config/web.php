@@ -1,9 +1,5 @@
 <?php
 
-$configDir = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'models' . DIRECTORY_SEPARATOR . 'settings' . DIRECTORY_SEPARATOR;
-require_once($configDir . 'JsonConfigTrait.php');
-require_once($configDir . 'AntragsgruenApp.php');
-
 if (YII_ENV == 'test') {
     $requestUri = $_SERVER['REQUEST_URI'] ?? '';
     if (str_starts_with($requestUri ?? '', '/std/yfj-test')) {
@@ -81,10 +77,6 @@ $config = yii\helpers\ArrayHelper::merge(
                 'identityClass'   => 'app\models\db\User',
                 'enableAutoLogin' => true,
                 'identityCookie' => array_merge($cookieSettings, ['name' => '_identity']),
-            ],
-            'authClientCollection' => [
-                'class'   => 'yii\authclient\Collection',
-                'clients' => $params->authClientCollection,
             ],
             'request'              => [
                 'cookieValidationKey' => $params->randomSeed,

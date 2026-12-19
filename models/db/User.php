@@ -462,8 +462,11 @@ class User extends ActiveRecord implements IdentityInterface
     {
         if (!$this->secretKey) {
             // for older accounts, this property was not generated during account creation, so we generate it on demand here.
-            $this->secretKey = \Yii::$app->getSecurity()->generateRandomString(32);
+            $secretKey = \Yii::$app->getSecurity()->generateRandomString(32);
+            $this->secretKey = $secretKey;
             $this->save();
+
+            return $secretKey;
         }
         return $this->secretKey;
     }
@@ -833,7 +836,8 @@ class User extends ActiveRecord implements IdentityInterface
         if ($this->hasTooRecentRecoveryEmail()) {
             throw new FormError(\Yii::t('user', 'err_recover_mail_sent'));
         }
-        if ($this->email === null) {
+        $email = $this->email;
+        if ($email === null) {
             return;
         }
 
@@ -852,7 +856,7 @@ class User extends ActiveRecord implements IdentityInterface
             \Yii::t('user', 'recover_mail_body')
         );
         $noLogReplaces = ['%URL%' => $url, '%CODE%' => $recoveryToken];
-        MailTools::sendWithLog($type, null, $this->email, $this->id, $subject, $text, '', $noLogReplaces);
+        MailTools::sendWithLog($type, null, $email, $this->id, $subject, $text, '', $noLogReplaces);
     }
 
     /**
