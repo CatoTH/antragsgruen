@@ -1,10 +1,5 @@
 <?php
 
-$configDir = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'models' .
-    DIRECTORY_SEPARATOR . 'settings' . DIRECTORY_SEPARATOR;
-require_once($configDir . 'JsonConfigTrait.php');
-require_once($configDir . 'AntragsgruenApp.php');
-
 
 if (isset($_SERVER['ANTRAGSGRUEN_CONFIG'])) {
     $configFile = $_SERVER['ANTRAGSGRUEN_CONFIG'];

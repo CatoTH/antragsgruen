@@ -64,6 +64,9 @@
     "yiisoft/yii2-debug": "22.x-dev@dev"
   },
   "autoload": {
+    "psr-0": {
+      "setasign\\FpdiPdfParser": "components/fpdi/src/"
+    },
     "psr-4": {
       "app\\commands\\": "commands/",
       "app\\components\\": "components/",

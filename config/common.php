@@ -30,13 +30,8 @@ if (file_exists(__DIR__ . DIRECTORY_SEPARATOR . 'INSTALLING')) {
     $defaultRoute = 'installation/index';
     define('INSTALLING_MODE', true);
 } else {
-    // Kind of a poor man's auto-loading, as Yii's auto-loading-mechanism is not active yet.
-    foreach ($params->getPluginNames() as $pluginName) {
-        require_once(__DIR__ . '/../plugins/ModuleBase.php');
-        $filename = __DIR__ . '/../plugins/' . $pluginName . '/Module.php';
-        if (file_exists($filename)) {
-            require_once($filename);
-        } else {
+    foreach ($params->getPluginClasses() as $pluginName => $pluginClass) {
+        if (!class_exists($pluginClass)) {
             die("plugin file of " . $pluginName . " does not exist");
         }
     }
@@ -106,7 +101,6 @@ $components = [
 ];
 
 if (!str_starts_with($params->resourceBase, '/')) {
-    require_once(__DIR__ . '/../components/StaticResourceTools.php');
     $jsDependencies = \app\components\StaticResourceTools::getJsDependencies();
     if ($jsDependencies['cdn_tag']) {
         $components['assetManager']['baseUrl'] = str_replace('{CDN_TAG}', $jsDependencies['cdn_tag'], $params->resourceBase);
