@@ -308,7 +308,7 @@ class MotionTypeController extends AdminBase
                     $motionSection = new ConsultationSettingsMotionSection();
                     $motionSection->setAttributes($cSection->getAttributes(), false);
                     $motionSection->id           = null;
-                    $motionSection->motionTypeId = $motionType->id;
+                    $motionSection->motionTypeId = $motionType->id ?? throw new \RuntimeException('Motion type without ID');
                     $motionSection->save();
                 }
             }

@@ -460,12 +460,14 @@ class User extends ActiveRecord implements IdentityInterface
 
     private function getSecretKey(): string
     {
-        if (!$this->secretKey) {
+        $secretKey = $this->secretKey;
+        if (!$secretKey) {
             // for older accounts, this property was not generated during account creation, so we generate it on demand here.
-            $this->secretKey = \Yii::$app->getSecurity()->generateRandomString(32);
+            $secretKey = \Yii::$app->getSecurity()->generateRandomString(32);
+            $this->secretKey = $secretKey;
             $this->save();
         }
-        return $this->secretKey;
+        return $secretKey;
     }
 
     public function getJwtSigningKey(): string
@@ -833,7 +835,8 @@ class User extends ActiveRecord implements IdentityInterface
         if ($this->hasTooRecentRecoveryEmail()) {
             throw new FormError(\Yii::t('user', 'err_recover_mail_sent'));
         }
-        if ($this->email === null) {
+        $email = $this->email;
+        if ($email === null) {
             return;
         }
 
@@ -844,7 +847,7 @@ class User extends ActiveRecord implements IdentityInterface
 
         $type     = EMailLog::TYPE_PASSWORD_RECOVERY;
         $subject  = \Yii::t('user', 'recover_mail_title');
-        $url      = UrlHelper::createUrl(['user/recovery', 'email' => $this->email, 'code' => $recoveryToken]);
+        $url      = UrlHelper::createUrl(['user/recovery', 'email' => $email, 'code' => $recoveryToken]);
         $url      = UrlHelper::absolutizeLink($url);
         $text     = str_replace(
             ['%NAME_GIVEN%', '%NAME_FAMILY%'],
@@ -852,7 +855,7 @@ class User extends ActiveRecord implements IdentityInterface
             \Yii::t('user', 'recover_mail_body')
         );
         $noLogReplaces = ['%URL%' => $url, '%CODE%' => $recoveryToken];
-        MailTools::sendWithLog($type, null, $this->email, $this->id, $subject, $text, '', $noLogReplaces);
+        MailTools::sendWithLog($type, null, $email, $this->id, $subject, $text, '', $noLogReplaces);
     }
 
     /**

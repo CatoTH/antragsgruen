@@ -26,7 +26,8 @@ class OptionalHttpBearerAuth extends AuthMethod
     {
         $authHeader = $request->getHeaders()->get($this->header);
 
-        if ($authHeader !== null) {
+        // `false` if the header is present without a value
+        if (is_string($authHeader)) {
             if (preg_match($this->pattern, $authHeader, $matches)) {
                 $authHeader = $matches[1];
             } else {
