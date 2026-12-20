@@ -1,5 +1,9 @@
 # Version history
 
+### Version 4.18.5 (2026-12-25)
+
+- This release is compatible with PHP 8.6.
+
 ### Version 4.18.2 (2026-12-13)
 
 - Support multiple speaking lists on the home page in parallel.
