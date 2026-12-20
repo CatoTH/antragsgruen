@@ -88,7 +88,7 @@ jobs:
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create \
-            --tag ghcr.io/catoth/antragsgruen-php-base:8.5-apache \
+            --tag ghcr.io/catoth/antragsgruen-php-base:8.6-apache \
             --tag ghcr.io/catoth/antragsgruen-php-base:latest \
             $(printf 'ghcr.io/catoth/antragsgruen-php-base@sha256:%s ' *)
 
