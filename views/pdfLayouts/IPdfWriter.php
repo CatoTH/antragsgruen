@@ -44,6 +44,67 @@ class IPdfWriter extends \TCPDF
     }
 
     /**
+     * Since TCPDF 7.0.34, the cursor is placed below the full rendered flow of the cell, including the
+     * bottom margin of a trailing heading (and any <br> after it). Before, it was placed at the lowest
+     * drawn cell box, which is what the PDF layouts are designed for. This restores the previous behavior
+     * for HTML ending with a heading. Headings within the flow are not affected by this change.
+     *
+     * Note: writeHTML() and MultiCell() with $ishtml=true are also routed through this method.
+     *
+     * @param float|int|string $_w
+     * @param float|int|string $_h
+     * @param float|int|string|null $_x
+     * @param float|int|string|null $_y
+     * @param string|null $_html
+     * @param mixed $_border
+     * @param int|bool $_ln
+     * @param bool|int $_fill
+     * @param bool $_reseth
+     * @param string $_align
+     * @param bool $_autopadding
+     */
+    public function writeHTMLCell(
+        $_w,
+        $_h,
+        $_x,
+        $_y,
+        $_html = '',
+        $_border = 0,
+        $_ln = 0,
+        $_fill = false,
+        $_reseth = true,
+        $_align = '',
+        $_autopadding = true,
+    ): void {
+        $restoreHeadingBottom = in_array((int) $_ln, [1, 2], true)
+            && preg_match('/<\/h[1-6]>(?:\s|<br\s*\/?>|<\/(?:div|span|b|strong|i|em|u|s)>)*$/i', (string) $_html) === 1;
+        if (!$restoreHeadingBottom) {
+            parent::writeHTMLCell($_w, $_h, $_x, $_y, $_html, $_border, $_ln, $_fill, $_reseth, $_align, $_autopadding);
+            return;
+        }
+
+        $startPage = $this->getPage();
+        $startY = ($_y === null || (string) $_y === '' || (float) $_y === 0.0) ? $this->posy : (float) $_y;
+
+        $window = $this->facadeEngine()->openCellBBoxWindow();
+        try {
+            parent::writeHTMLCell($_w, $_h, $_x, $_y, $_html, $_border, $_ln, $_fill, $_reseth, $_align, $_autopadding);
+        } finally {
+            $tally = $this->facadeEngine()->closeCellBBoxWindow($window);
+        }
+
+        // Same calculation as TCPDF 7.0.31: the lowest cell box drawn during this call;
+        // when the content flowed to a new page, the last cell box drawn on it
+        if ($this->getPage() > $startPage) {
+            $lastBox = $this->engine()->getLastCellBBox();
+            $bottom = $lastBox['y'] + $lastBox['h'];
+        } else {
+            $bottom = max($startY, $tally['bottom']);
+        }
+        $this->posy = $bottom;
+    }
+
+    /**
      * Registers a PDF given as a binary string as an import source (replaces FPDI's setSourceFile).
      *
      * @return string the source ID to be passed to the other import methods
@@ -178,6 +239,7 @@ class IPdfWriter extends \TCPDF
             $text2 = '';
         }
 
+        $this->moveToNextPageIfLineDoesNotFit($fontName, $textSize);
         $page = $this->getPage();
         $y = $this->getY();
         $this->SetFont($fontName, '', $textSize * 2 / 3);
@@ -206,6 +268,19 @@ class IPdfWriter extends \TCPDF
         return $linenr;
     }
 
+    /**
+     * Starts a new page if not even the first line of the next paragraph fits onto the current one.
+     * Otherwise, the paragraph would start in the last remaining sliver of the page, and while the text
+     * itself flows to the next page, decorations like the left border of a blockquote would already be
+     * drawn at the bottom of the current page.
+     */
+    private function moveToNextPageIfLineDoesNotFit(string $fontName, float $textSize): void
+    {
+        $this->SetFont($fontName, '', $textSize);
+        $this->setCellHeightRatio(1.5);
+        $this->breakIfNeeded($this->getCellHeight($this->getFontSize(), false));
+    }
+
     public function printMotionSection(MotionSection $section): void
     {
         $linenr   = $section->getFirstLineNumber();
@@ -231,6 +306,7 @@ class IPdfWriter extends \TCPDF
                 $html = str_replace('<ol', '<br><ol', $html);
                 $html = str_replace('<ul', '<br><ul', $html);
 
+                $this->moveToNextPageIfLineDoesNotFit($fontName, $textSize);
                 $y    = $this->getY();
                 $this->writeHTMLCell(12, 0, 12, $y, '', 0, 0, false, true, '', true);
                 $this->writeHTMLCell(173, 0, 24, null, $html, 0, 1, false, true, '', true);

@@ -118,6 +118,8 @@ class User extends \yii\web\User
         }
 
         $session = RequestContext::getSession();
+        // the session must be active, otherwise `regenerateID()` has no effect and the pre-login session ID is kept
+        $session->open();
         if (!YII_ENV_TEST) {
             $session->regenerateID(true);
         }

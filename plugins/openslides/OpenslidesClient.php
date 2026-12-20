@@ -20,9 +20,11 @@ class OpenslidesClient
     private function getClient(): Client
     {
         if ($this->client === null) {
-            $this->client = new Client([
-               'base_uri' => $this->siteSettings->osBaseUri,
-            ]);
+            $config = [];
+            if ($this->siteSettings->osBaseUri !== null) {
+                $config['base_uri'] = $this->siteSettings->osBaseUri;
+            }
+            $this->client = new Client($config);
         }
         return $this->client;
     }
