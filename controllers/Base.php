@@ -213,7 +213,10 @@ class Base extends Controller
 
     protected function getHttpHeader(string $headerName): ?string
     {
-        return $this->getHttpRequest()->headers->get($headerName);
+        $value = $this->getHttpRequest()->headers->get($headerName);
+
+        // `false` if the header is present without a value
+        return is_string($value) ? $value : null;
     }
 
     protected function getPostBody(): string
