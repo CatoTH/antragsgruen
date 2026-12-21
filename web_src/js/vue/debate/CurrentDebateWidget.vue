@@ -7,7 +7,7 @@
                 <div class="proposer">
                     <span v-if="current.initiators_html" class="initiators">
                         <template v-t="['debate', 'submitted_by', false, {}, ': ']"></template>
-                        <span v-html="current.initiators_html"></span>
+                        <span>{{ current.initiators_html }}</span>
                     </span>
                     <a v-if="current.url_html && !projector" :href="current.url_html" class="fulltextLink">
                         <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>

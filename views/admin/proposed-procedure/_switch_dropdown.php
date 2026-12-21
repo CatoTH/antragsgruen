@@ -81,7 +81,7 @@ $consultation = $controller->consultation;
                         'comments'     => 'COMMENTS',
                         'onlypublic'   => 'ONLYPUBLIC',
                     ]);
-                    echo Html::a('ODS: ' . $item->title, $url, [
+                    echo Html::a('ODS: ' . Html::encode($item->title), $url, [
                         'class'         => 'odsLink',
                         'data-href-tpl' => $url,
                     ]);

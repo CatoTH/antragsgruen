@@ -100,7 +100,7 @@ echo '<div class="content form-horizontal">';
         <div class="leftColumn control-label"><?= Html::encode($amendment->getMyMotionType()->titleSingular) ?>:</div>
         <div class="rightColumn motionEditLinkHolder">
             <a href="<?= Html::encode(UrlHelper::createUrl(['admin/motion/update', 'motionId' => $amendment->motionId])) ?>">
-                <?= $amendment->getMyMotion()->getTitleWithPrefix() ?>
+                <?= Html::encode($amendment->getMyMotion()->getTitleWithPrefix()) ?>
             </a>
         </div>
     </div>

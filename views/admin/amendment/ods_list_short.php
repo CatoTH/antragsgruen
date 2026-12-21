@@ -95,7 +95,7 @@ foreach ($amendments as $amendmentGroup) {
         $initiatorNames[] = $supp->getNameWithResolutionDate(false);
     }
 
-    $title = '<strong>' . $motion->getTitleWithPrefix() . '</strong>';
+    $title = '<strong>' . Html::encode($motion->getTitleWithPrefix()) . '</strong>';
     $title .= ' (' . Yii::t('export', 'motion_by') . ': ' . Html::encode(implode(', ', $initiatorNames)) . ')';
     $title = HTMLTools::correctHtmlErrors($title);
     $doc->setCell($row, $COL_PREFIX, Spreadsheet::TYPE_HTML, $title, null, ['fo:wrap-option' => 'no-wrap']);

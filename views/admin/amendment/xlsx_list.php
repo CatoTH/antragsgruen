@@ -165,7 +165,7 @@ foreach ($amendments as $amendmentGroup) {
         $initiatorNames[] = $supp->getNameWithResolutionDate(false);
     }
 
-    $title = '<strong>' . $motion->getTitleWithPrefix() . '</strong>';
+    $title = '<strong>' . Html::encode($motion->getTitleWithPrefix()) . '</strong>';
     $title .= ' (' . Yii::t('export', 'motion_by') . ': ' . Html::encode(implode(', ', $initiatorNames)) . ')';
     if ($hasAgendaItems && $motion->agendaItem) {
         $sheet->setCellValue($COL_AGENDA_ITEM . $row, $motion->agendaItem->getShownCode(true));
