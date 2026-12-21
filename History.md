@@ -3,6 +3,7 @@
 ### Version 4.18.3 (2026-12-25)
 
 - This release is compatible with PHP 8.6.
+- Security: several possible XSS attacks are now prevented. Thanks for the report to: Ugur Celik (ucsurf; https://uc.surf/)
 
 ### Version 4.18.2 (2026-12-13)
 

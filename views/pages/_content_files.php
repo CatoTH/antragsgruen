@@ -21,7 +21,7 @@ use yii\helpers\Html;
             if ($contentAdmin) {
                 echo '<button type="button" class="btn btn-link deleteFile">';
                 echo '<span class="glyphicon glyphicon-trash" aria-hidden="true"></span>';
-                echo '<span class="sr-only">' . str_replace('%TITLE%', $file->title, Yii::t('admin', 'files_download_del')) . '</span>';
+                echo '<span class="sr-only">' . str_replace('%TITLE%', Html::encode($file->title ?? ''), Yii::t('admin', 'files_download_del')) . '</span>';
                 echo '</button>';
             }
             echo '</li>';

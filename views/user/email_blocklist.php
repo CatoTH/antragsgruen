@@ -35,7 +35,7 @@ echo $controller->showErrors();
     <div class="radio">
         <label>
             <?= Html::radio('unsubscribeOption', true, ['class' => 'unsubscribeConsultation', 'value' => 'consultation']) ?>
-            <?= str_replace('%NAME%', $consultation->title, Yii::t('user', 'no_noti_consultation')) ?>
+            <?= str_replace('%NAME%', Html::encode($consultation->title), Yii::t('user', 'no_noti_consultation')) ?>
         </label>
     </div>
 <?php } ?>

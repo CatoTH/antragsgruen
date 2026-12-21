@@ -206,19 +206,19 @@ export default {
           .replace(/'/g, "&#039;");
     },
     formatSubstrOcurrences: function (str, needle) {
-      const normalizedStr = this.escapeHtml(str.toLowerCase()),
-          normalizedNeedle = this.escapeHtml(needle.toLowerCase());
-      let pos = normalizedStr.lastIndexOf(normalizedNeedle);
-      while (pos !== -1) {
-        str = str.substr(0, pos) + '<strong>' + str.substr(pos, normalizedNeedle.length) + '</strong>' + str.substr(pos + normalizedNeedle.length);
-        if (pos === 0) {
-          // Prevent an endless loop, as "test".lastIndexOf("t", -1) === 0
-          pos = -1;
-        } else {
-          pos = normalizedStr.lastIndexOf(normalizedNeedle, pos - 1);
-        }
+      // Search in the unescaped string and escape each fragment separately, as the result is rendered as HTML
+      const normalizedStr = str.toLowerCase(),
+          normalizedNeedle = needle.toLowerCase();
+      let html = '',
+          lastPos = 0,
+          pos = normalizedStr.indexOf(normalizedNeedle);
+      while (normalizedNeedle !== '' && pos !== -1) {
+        const end = pos + normalizedNeedle.length;
+        html += this.escapeHtml(str.substring(lastPos, pos)) + '<strong>' + this.escapeHtml(str.substring(pos, end)) + '</strong>';
+        lastPos = end;
+        pos = normalizedStr.indexOf(normalizedNeedle, end);
       }
-      return str;
+      return html + this.escapeHtml(str.substring(lastPos));
     },
     formatUsername: function (username) {
       if (this.filterUser === '') {
@@ -255,7 +255,7 @@ export default {
       } else {
         const pos = str.toLowerCase().indexOf(this.filterUser.toLowerCase());
         if (pos === -1) {
-          return str;
+          return this.escapeHtml(str);
         }
         return this.escapeHtml(str.substr(0, pos)) +
             '<strong>' + this.escapeHtml(str.substr(pos, this.filterUser.length)) + '</strong>' +

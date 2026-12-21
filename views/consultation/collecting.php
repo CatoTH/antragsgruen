@@ -52,7 +52,7 @@ if (count($motions) > 0) {
         $curr  = count($motion->getSupporters(true));
         echo str_replace(
             ['%INITIATOR%', '%CURR%'],
-            [$motion->getInitiatorsStr(), $curr . ' / ' . $max],
+            [Html::encode($motion->getInitiatorsStr()), $curr . ' / ' . $max],
             Yii::t('con', 'collecting_motion')
         );
 

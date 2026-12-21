@@ -61,7 +61,7 @@ use yii\helpers\Html;
                 echo HTMLTools::amendmentDiffTooltip($otherAmend, 'bottom');
                 echo Html::a(Html::encode($otherAmend->getTitle()), UrlHelper::createAmendmentUrl($otherAmend));
                 echo '<span class="by">' . Yii::t('amend', 'merge1_amend_by') . ': ' .
-                    $otherAmend->getInitiatorsStr() . '</span>';
+                    Html::encode($otherAmend->getInitiatorsStr()) . '</span>';
                 echo '</div><div class="rightColumn">';
                 $statusesAll = $amendment->getMyConsultation()->getStatuses()->getStatusNames();
                 $statuses    = [];
