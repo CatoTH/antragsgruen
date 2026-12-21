@@ -3,6 +3,7 @@
 namespace app\models\mergeAmendments;
 
 use app\models\settings\JsonConfigTrait;
+use app\components\HTMLTools;
 use app\models\db\{Amendment, IAdminComment, IMotion, Motion, MotionSection};
 use app\models\sectionTypes\SectionLanguageMode;
 use app\models\settings\VotingData;
@@ -109,7 +110,7 @@ class Draft implements \JsonSerializable
         $draft->public = $public;
         $draft->time = $time;
 
-        $draft->protocol = $json['protocol'] ?? '';
+        $draft->protocol = HTMLTools::correctHtmlErrors($json['protocol'] ?? '');
         $draft->protocolPublic = $json['protocolPublic'] ?? false;
 
         return $draft;

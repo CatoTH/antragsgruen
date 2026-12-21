@@ -60,14 +60,14 @@ export class AgendaEdit {
                         headers: {"X-CSRF-Token": csrf},
                         success: data => {
                             if (data.error) {
-                                bootbox.alert(data.error);
+                                bootbox.alert($('<div>').text(data.error).html());
                             } else {
                                 widget.agenda = data;
                                 widget.$refs['agenda-edit-widget'].onSaved();
                             }
                         }
                     }).catch(function (err) {
-                        bootbox.alert(err.responseText);
+                        bootbox.alert($('<div>').text(err.responseText || '').html());
                     })
                 }
             }

@@ -174,7 +174,7 @@ abstract class IProposal extends ActiveRecord
             case IMotion::STATUS_OBSOLETED_BY_AMENDMENT:
                 $refAmend = $consultation->getAmendment(intval($this->comment));
                 if ($refAmend) {
-                    $refAmendStr = Html::a($refAmend->getShortTitle(), UrlHelper::createAmendmentUrl($refAmend));
+                    $refAmendStr = Html::a(Html::encode($refAmend->getShortTitle()), UrlHelper::createAmendmentUrl($refAmend));
 
                     return \Yii::t('amend', 'obsoleted_by') . ': ' . $refAmendStr . $explStr;
                 } else {
@@ -183,7 +183,7 @@ abstract class IProposal extends ActiveRecord
             case IMotion::STATUS_OBSOLETED_BY_MOTION:
                 $refMot = $consultation->getMotion(intval($this->comment));
                 if ($refMot) {
-                    $refMotStr = Html::a($refMot->getTitleWithPrefix(), UrlHelper::createMotionUrl($refMot));
+                    $refMotStr = Html::a(Html::encode($refMot->getTitleWithPrefix()), UrlHelper::createMotionUrl($refMot));
 
                     return \Yii::t('amend', 'obsoleted_by') . ': ' . $refMotStr . $explStr;
                 } else {

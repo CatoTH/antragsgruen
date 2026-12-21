@@ -313,6 +313,7 @@ class AmendmentSection extends IMotionSection
      */
     public function performRewrite(string $newMotionHtml, array $overrides = []): void
     {
+        $overrides     = array_map(fn (string $html): string => HTMLTools::cleanSimpleHtml($html), $overrides);
         $oldMotionHtml = $this->getOriginalMotionSection()->getData();
         $this->data    = AmendmentRewriter::performRewrite($oldMotionHtml, $newMotionHtml, $this->data, $overrides);
     }

@@ -2,6 +2,7 @@
 
 namespace app\models\mergeAmendments;
 
+use app\components\HTMLTools;
 use app\models\db\Motion;
 
 class DraftParagraph
@@ -23,7 +24,7 @@ class DraftParagraph
         $para                    = new DraftParagraph();
         $para->amendmentToggles  = $json['amendmentToggles'];
         $para->textVersions      = $json['textVersions'] ?? [];
-        $para->text              = $json['text'];
+        $para->text              = HTMLTools::cleanChangeTrackingHtml($json['text']);
         $para->unchanged         = $json['unchanged'];
         $para->handledCollisions = $json['handledCollisions'] ?? [];
 

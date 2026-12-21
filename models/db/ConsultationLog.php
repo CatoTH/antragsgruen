@@ -567,9 +567,9 @@ class ConsultationLog extends ActiveRecord
     {
         $deleted = '<span class="deleted">' . \Yii::t('structure', 'activity_deleted') . '</span>';
         if ($this->amendment) {
-            $str = str_replace('###AMENDMENT###', $this->amendment->getFormattedTitlePrefix(), $str);
+            $str = str_replace('###AMENDMENT###', Html::encode($this->amendment->getFormattedTitlePrefix()), $str);
         } elseif ($this->amendmentId) {
-            $prefix = self::amendmentId2Prefix($this->actionReferenceId) . ' ' . $deleted;
+            $prefix = Html::encode(self::amendmentId2Prefix($this->actionReferenceId)) . ' ' . $deleted;
             $str  = str_replace('###AMENDMENT###', $prefix, $str);
         } else {
             $str = str_replace('###AMENDMENT###', $deleted, $str);
@@ -644,18 +644,18 @@ class ConsultationLog extends ActiveRecord
                 return $this->formatLogEntryInitiators($str, $this->motion);
             case self::MOTION_DELETE:
                 $str    = \Yii::t('structure', 'activity_MOTION_DELETE');
-                $prefix = self::motionId2Prefix($this->actionReferenceId);
+                $prefix = Html::encode(self::motionId2Prefix($this->actionReferenceId));
                 $str    = str_replace('###MOTION###', $prefix, $str);
                 return $this->formatLogEntryUser($str, '');
             case self::MOTION_DELETE_PUBLISHED:
                 $str    = \Yii::t('structure', 'activity_MOTION_DELETE_PUBLISHED');
                 $str    = $this->formatLogEntryUser($str, '');
-                $prefix = self::motionId2Prefix($this->actionReferenceId);
+                $prefix = Html::encode(self::motionId2Prefix($this->actionReferenceId));
                 return str_replace('###MOTION###', $prefix, $str);
             case self::MOTION_CHANGE:
                 $str = \Yii::t('structure', 'activity_MOTION_CHANGE');
                 $str = $this->formatLogEntryUser($str, '');
-                $prefix = self::motionId2Prefix($this->actionReferenceId);
+                $prefix = Html::encode(self::motionId2Prefix($this->actionReferenceId));
                 return str_replace('###MOTION###', $prefix, $str);
             case self::MOTION_WITHDRAW:
                 $str = \Yii::t('structure', 'activity_MOTION_WITHDRAW');
@@ -736,7 +736,7 @@ class ConsultationLog extends ActiveRecord
             case self::AMENDMENT_DELETE_PUBLISHED:
                 $str    = \Yii::t('structure', 'activity_AMENDMENT_DELETE_PUBLISHED');
                 $str    = $this->formatLogEntryUser($str, '');
-                $prefix = self::amendmentId2Prefix($this->actionReferenceId);
+                $prefix = Html::encode(self::amendmentId2Prefix($this->actionReferenceId));
                 return str_replace('###AMENDMENT###', $prefix, $str);
             case self::AMENDMENT_CHANGE:
                 $str = \Yii::t('structure', 'activity_AMENDMENT_CHANGE');

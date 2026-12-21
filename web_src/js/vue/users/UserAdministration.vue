@@ -191,7 +191,7 @@ export default {
     },
     removeUser: function (user) {
       const widget = this,
-          str = translate.getTranslation('admin', 'siteacc_userdel_confirm').replace(/%USERNAME%/, user.name);
+          str = translate.getTranslation('admin', 'siteacc_userdel_confirm').replace(/%USERNAME%/, () => this.escapeHtml(user.name));
       bootbox.confirm(str, function(result) {
         if (result) {
           widget.$emit('remove-user', user);
@@ -322,7 +322,7 @@ export default {
     },
     removeGroup: function (group) {
       const widget = this,
-          str = translate.getTranslation('admin', 'siteacc_groupdel_confirm').replace(/%GROUPNAME%/, group.title);
+          str = translate.getTranslation('admin', 'siteacc_groupdel_confirm').replace(/%GROUPNAME%/, () => this.escapeHtml(group.title));
       bootbox.confirm(str, function(result) {
         if (result) {
           widget.$emit('remove-group', group);

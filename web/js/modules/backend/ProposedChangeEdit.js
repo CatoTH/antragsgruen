@@ -87,7 +87,7 @@ export class ProposedChangeEdit {
             }, (ret) => {
                 if (ret['error']) {
                     this.$collisionIndicator.removeClass('hidden');
-                    this.$collisionIndicator.find('.collisionList').html('<li>' + ret['error'] + '</li>');
+                    this.$collisionIndicator.find('.collisionList').empty().append($('<li>').text(ret['error']));
                 } else if (ret['collisions'].length == 0) {
                     this.$collisionIndicator.addClass('hidden');
                 } else {

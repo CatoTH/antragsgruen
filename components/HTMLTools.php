@@ -18,6 +18,11 @@ class HTMLTools
     public const OL_LOWER_ALPHA = 'lowerAlpha';
     public const OL_UPPER_ALPHA = 'upperAlpha';
 
+    private const CHANGE_TRACKING_ATTRIBUTES = [
+        'data-cid', 'data-userid', 'data-username', 'data-changedata', 'data-time', 'data-last-change-time',
+        'data-append-hint', 'data-amendment-id', 'data-is-modu', 'data-appended-collision', 'data-moving-msg',
+    ];
+
     public static function isStringCachable(string $str): bool
     {
         return strlen($str) > 1000;
@@ -112,6 +117,70 @@ class HTMLTools
         return $html;
     }
 
+    private static function createFullHtmlConfig(bool $linkify): \HTMLPurifier_Config
+    {
+        $configInstance = \HTMLPurifier_Config::create([
+            'HTML.Doctype'                            => 'HTML 4.01 Transitional',
+            'HTML.AllowedElements'                    => null,
+            'Attr.AllowedClasses'                     => null,
+            'CSS.AllowedProperties'                   => null,
+            'AutoFormat.Linkify'                      => $linkify,
+            'AutoFormat.AutoParagraph'                => false,
+            'AutoFormat.RemoveSpansWithoutAttributes' => false,
+            'AutoFormat.RemoveEmpty'                  => false,
+            'Core.NormalizeNewlines'                  => false,
+            'Core.AllowHostnameUnderscore'            => true,
+            'Core.EnableIDNA'                         => true,
+            'Output.SortAttr'                         => true,
+            'Output.Newline'                          => "\n"
+        ]);
+        $configInstance->autoFinalize = false;
+
+        $def                                                    = $configInstance->getHTMLDefinition(true);
+        $def->info_global_attr['data-moving-partner-id']        = new \HTMLPurifier_AttrDef_Text();
+        $def->info_global_attr['data-moving-partner-paragraph'] = new \HTMLPurifier_AttrDef_Text();
+
+        return $configInstance;
+    }
+
+    /**
+     * Sanitizes HTML sent by the client that contains change tracking markup (<ins>/<del> with their metadata),
+     * like drafts of merging amendments or the raw version of amended sections. The markup needs to be preserved,
+     * as the editor relies on it when resuming to edit the text.
+     */
+    public static function cleanChangeTrackingHtml(string $htmlIn): string
+    {
+        $cacheKey = 'cleanChangeTrackingHtml_' . md5($htmlIn);
+        if (self::isStringCachable($htmlIn) && \Yii::$app->getCache()->exists($cacheKey)) {
+            return \Yii::$app->getCache()->get($cacheKey);
+        }
+
+        $purifier = self::getPurifier('cleanChangeTrackingHtml', function (): \HTMLPurifier_Config {
+            $configInstance = self::createFullHtmlConfig(linkify: false);
+            $def = $configInstance->getHTMLDefinition(true);
+            foreach (self::CHANGE_TRACKING_ATTRIBUTES as $attribute) {
+                $def->info_global_attr[$attribute] = new \HTMLPurifier_AttrDef_Text();
+            }
+            // Used by the frontend both as a link and to load HTML from, so only local URLs are safe
+            $def->info_global_attr['data-link'] = new class extends \HTMLPurifier_AttrDef {
+                public function validate($string, $config, $context): string|false
+                {
+                    return UrlHelper::isLocalUrl($string) ? $string : false;
+                }
+            };
+
+            return $configInstance;
+        });
+        // HTMLPurifier decodes &nbsp; to the actual character, but the merging relies on the entity
+        $str = str_replace("\u{00A0}", '&nbsp;', $purifier->purify($htmlIn));
+
+        if (self::isStringCachable($htmlIn)) {
+            \Yii::$app->getCache()->set($cacheKey, $str);
+        }
+
+        return $str;
+    }
+
     public static function correctHtmlErrors(string $htmlIn, bool $linkify = false): string
     {
         $cacheKey = 'correctHtmlErrors_' . md5($htmlIn);
@@ -119,30 +188,10 @@ class HTMLTools
             return \Yii::$app->getCache()->get($cacheKey);
         }
 
-        $purifier = self::getPurifier('correctHtmlErrors_' . ($linkify ? '1' : '0'), function () use ($linkify): \HTMLPurifier_Config {
-            $configInstance = \HTMLPurifier_Config::create([
-                'HTML.Doctype'                            => 'HTML 4.01 Transitional',
-                'HTML.AllowedElements'                    => null,
-                'Attr.AllowedClasses'                     => null,
-                'CSS.AllowedProperties'                   => null,
-                'AutoFormat.Linkify'                      => $linkify,
-                'AutoFormat.AutoParagraph'                => false,
-                'AutoFormat.RemoveSpansWithoutAttributes' => false,
-                'AutoFormat.RemoveEmpty'                  => false,
-                'Core.NormalizeNewlines'                  => false,
-                'Core.AllowHostnameUnderscore'            => true,
-                'Core.EnableIDNA'                         => true,
-                'Output.SortAttr'                         => true,
-                'Output.Newline'                          => "\n"
-            ]);
-            $configInstance->autoFinalize = false;
-
-            $def                                                    = $configInstance->getHTMLDefinition(true);
-            $def->info_global_attr['data-moving-partner-id']        = new \HTMLPurifier_AttrDef_Text();
-            $def->info_global_attr['data-moving-partner-paragraph'] = new \HTMLPurifier_AttrDef_Text();
-
-            return $configInstance;
-        });
+        $purifier = self::getPurifier(
+            'correctHtmlErrors_' . ($linkify ? '1' : '0'),
+            fn (): \HTMLPurifier_Config => self::createFullHtmlConfig($linkify)
+        );
         $str = $purifier->purify($htmlIn);
 
         $str = self::cleanMessedUpHtmlCharacters($str);
@@ -1029,7 +1078,7 @@ class HTMLTools
         foreach ($options as $key => $val) {
             $str .= ' ' . $key . '="' . Html::encode($val) . '"';
         }
-        $str .= '>' . $value . '</textarea>';
+        $str .= '>' . Html::encode($value) . '</textarea>';
         return $str;
     }
 

@@ -2,6 +2,7 @@
 
 namespace app\models\forms;
 
+use app\components\HTMLTools;
 use app\models\db\{Amendment, ISupporter, Motion, MotionSection, MotionSupporter};
 use app\models\events\MotionEvent;
 use app\models\exceptions\DB;
@@ -32,7 +33,7 @@ class MergeSingleAmendmentForm
             $amendmentParas = $section->getParagraphsRelativeToOriginal();
             if (isset($this->paragraphs[$section->sectionId])) {
                 foreach ($this->paragraphs[$section->sectionId] as $paraNo => $para) {
-                    $amendmentParas[$paraNo] = $para;
+                    $amendmentParas[$paraNo] = HTMLTools::cleanSimpleHtml($para);
                 }
             }
             $newSections[$section->sectionId] = implode("\n", $amendmentParas);
