@@ -430,7 +430,12 @@ export class UserAdminCreate {
             let resultText = t('csv_success', { '{processedRows}': processedRows });
             if (allErrors.length > 0) {
                 errorLog.classList.remove('hidden');
-                errorLog.innerHTML = t('csv_errors') + allErrors.map(e => `<div>${e}</div>`).join('');
+                errorLog.innerHTML = t('csv_errors');
+                allErrors.forEach(error => {
+                    const errorRow = document.createElement('div');
+                    errorRow.textContent = error;
+                    errorLog.append(errorRow);
+                });
                 resultText += t('csv_errors_count', { '{errorCount}': allErrors.length });
             } else {
                 resultText += t('csv_reload');

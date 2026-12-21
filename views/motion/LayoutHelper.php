@@ -207,7 +207,7 @@ class LayoutHelper
             } elseif ($part1) {
                 $str = $part1;
             } else {
-                $str = $votingData->comment;
+                $str = Html::encode($votingData->comment ?? '');
             }
 
             $rows[] = [

@@ -579,7 +579,7 @@ class StdHooks extends Hooks
             usort($deadlines, fn ($a, $b) => $a['date'] <=> $b['date']);
 
             $deadlinesStrs = array_map(function ($deadline) {
-                return Tools::formatMysqlDateTime($deadline['date'], false) . ': ' . implode(", ", $deadline['titles']);
+                return Tools::formatMysqlDateTime($deadline['date'], false) . ': ' . Html::encode(implode(", ", $deadline['titles']));
             }, $deadlines);
             $icon = HTMLTools::getTooltipIcon(\Yii::t('con', 'deadline_all') . ':<br>' . implode("<br>", $deadlinesStrs), 'bottom', true);
             $str = '<div class="deadlineCircle multiple">';

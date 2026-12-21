@@ -21,7 +21,7 @@ if ($mode === 'create') {
 $controller = $this->context;
 $controller->layoutParams->addBreadcrumb($this->title, UrlHelper::createMotionUrl($motion));
 
-echo '<h1>' . str_replace('%TITLE%', $typeName, Yii::t('motion', 'created_statutes')) . '</h1>';
+echo '<h1>' . str_replace('%TITLE%', Html::encode($typeName), Yii::t('motion', 'created_statutes')) . '</h1>';
 $controller->layoutParams->addBreadcrumb(Yii::t('motion', 'created_statutes'));
 
 $backUrl = UrlHelper::createUrl(['/admin/motion-type/type', 'motionTypeId' => $motion->getMyMotionType()->id])

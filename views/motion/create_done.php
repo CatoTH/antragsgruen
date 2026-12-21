@@ -22,13 +22,13 @@ $controller = $this->context;
 $controller->layoutParams->addBreadcrumb($this->title, UrlHelper::createMotionUrl($motion));
 
 if ($motion->status === Motion::STATUS_COLLECTING_SUPPORTERS) {
-    echo '<h1>' . str_replace('%TITLE%', $typeName, Yii::t('motion', 'submitted_create')) . '</h1>';
+    echo '<h1>' . str_replace('%TITLE%', Html::encode($typeName), Yii::t('motion', 'submitted_create')) . '</h1>';
     $controller->layoutParams->addBreadcrumb(Yii::t('motion', 'created_bread_create'));
 } elseif ($motion->isInScreeningProcess()) {
-    echo '<h1>' . str_replace('%TITLE%', $typeName, Yii::t('motion', 'submitted_submit')) . '</h1>';
+    echo '<h1>' . str_replace('%TITLE%', Html::encode($typeName), Yii::t('motion', 'submitted_submit')) . '</h1>';
     $controller->layoutParams->addBreadcrumb(Yii::t('motion', 'created_bread_submit'));
 } else {
-    echo '<h1>' . str_replace('%TITLE%', $typeName, Yii::t('motion', 'submitted_publish')) . '</h1>';
+    echo '<h1>' . str_replace('%TITLE%', Html::encode($typeName), Yii::t('motion', 'submitted_publish')) . '</h1>';
     $controller->layoutParams->addBreadcrumb(Yii::t('motion', 'created_bread_publish'));
 }
 
@@ -44,7 +44,7 @@ if ($motion->status === Motion::STATUS_COLLECTING_SUPPORTERS) {
     $supportType   = $motion->getMyMotionType()->getMotionSupportTypeClass();
     $min           = $supportType->getSettingsObj()->minSupporters;
     $msgTpl        = $motion->getMyMotionType()->getConsultationTextWithFallback('motion', 'confirmed_support_phase');
-    $msg           = str_replace(['%TITLE%', '%MIN%'], [$typeName, $min], $msgTpl);
+    $msg           = str_replace(['%TITLE%', '%MIN%'], [Html::encode($typeName), $min], $msgTpl);
     $requirement   = '';
     $missingFemale = $motion->getMissingSupporterCountByGender($supportType, 'female');
     if ($missingFemale > 0) {

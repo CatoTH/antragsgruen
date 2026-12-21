@@ -22,7 +22,8 @@ class TextHTML extends Text
         $this->section->getSettings()->maxLen = 0; // @TODO Dirty Hack
         $fixedWidth                           = !!$this->section->getSettings()->fixedWidth;
 
-        $pre = ($this->section->dataRaw ? $this->section->dataRaw : $this->section->getData());
+        // dataRaw is stored as sent by the client
+        $pre = ($this->section->dataRaw ? HTMLTools::cleanChangeTrackingHtml($this->section->dataRaw) : $this->section->getData());
         return $this->getTextAmendmentFormField(true, $pre, $fixedWidth);
     }
 

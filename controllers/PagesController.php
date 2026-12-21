@@ -434,6 +434,11 @@ class PagesController extends Base
             {
                 $response->format = Response::FORMAT_RAW;
                 $response->headers->add('Content-Type', $this->file->mimetype);
+                if (preg_match('/html|xml|svg/i', $this->file->mimetype)) {
+                    // These types may contain scripts. This does not affect embedding SVGs via <img>, but prevents
+                    // scripts from running when the file is opened directly.
+                    $response->headers->set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+                }
                 $response->headers->set('Expires', gmdate('D, d M Y H:i:s \G\M\T', time() + 3600 * 24 * 7));
                 $response->headers->set('Pragma', 'cache');
                 $response->headers->set('Cache-Control', 'public, max-age=' . (3600 * 24 * 7));
