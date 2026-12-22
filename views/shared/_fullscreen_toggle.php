@@ -1,6 +1,6 @@
 <?php
 
-use app\components\{DebateTools, LiveDataChannels, StaticResourceTools, UrlHelper};
+use app\components\{DebateTools, LiveDataChannels, StaticResourceTools, UrlHelper, HTMLTools};
 use app\models\db\User;
 use yii\helpers\Html;
 
@@ -57,7 +57,7 @@ if ($debateInitData !== null) {
 }
 
 ?>
-<button type="button" title="<?= Yii::t('motion', 'fullscreen') ?>" class="btn btn-link btnFullscreen"
+<button type="button" title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('motion', 'fullscreen')) ?>" class="btn btn-link btnFullscreen"
         data-vue-element="fullscreen-projector" data-vue-initdata="<?= Html::encode($fullscreenInitData) ?>">
         <span class="glyphicon glyphicon-fullscreen" aria-hidden="true"></span>
         <span class="sr-only"><?= Yii::t('motion', 'fullscreen') ?></span>

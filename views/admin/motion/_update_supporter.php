@@ -4,6 +4,7 @@ use app\models\db\ISupporter;
 use app\models\settings\InitiatorForm;
 use app\models\supportTypes\SupportBase;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var ISupporter[] $supporters
@@ -67,7 +68,7 @@ $getSupporterRow = function (ISupporter $supporter, string $index) use ($setting
     if ($supporter->user) {
         $str .= '<span class="userName">' . Html::encode($supporter->user->getAuthName()) . '</span>';
     }
-    $str .= '<button type="button" class="btn btn-link delSupporter" aria-label="' . Yii::t('base', 'aria_remove') . '">' .
+    $str .= '<button type="button" class="btn btn-link delSupporter" aria-label="' . HTMLTools::encodeTranslationForAttribute(Yii::t('base', 'aria_remove')) . '">' .
             '<span class="glyphicon glyphicon-minus-sign" aria-hidden="true"></span></button>';
     $str .= '</div>';
 

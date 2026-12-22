@@ -5,6 +5,7 @@ use app\components\UrlHelper;
 use app\models\db\User;
 use OTPHP\TOTP;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var yii\web\View $this
@@ -99,7 +100,7 @@ if ($externalAuthenticator === null) {
             <label class="leftColumn control-label" for="userPwd"><?= Yii::t('user', 'pwd_change') ?>:</label>
             <div class="rightColumn">
                 <input type="password" name="pwd" value="" class="form-control" id="userPwd"
-                       placeholder="<?= Yii::t('user', 'pwd_change_hint') ?>" data-min-len="<?= $pwMinLen ?>">
+                       placeholder="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('user', 'pwd_change_hint')) ?>" data-min-len="<?= $pwMinLen ?>">
             </div>
         </div>
         <div class="stdTwoCols">
@@ -158,7 +159,7 @@ if ($externalAuthenticator === null) {
 
                         <div>
                             <h3><?= Yii::t('user', '2fa_add_step1') ?></h3>
-                            <img src="<?= $result->getDataUri() ?>" alt="<?= Yii::t('user', '2fa_img_alt') ?>" class="tfaqr">
+                            <img src="<?= $result->getDataUri() ?>" alt="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('user', '2fa_img_alt')) ?>" class="tfaqr">
                         </div>
                         <h3><?= Yii::t('user', '2fa_add_step2') ?></h3>
                         <label>

@@ -4,6 +4,7 @@ use app\components\UrlHelper;
 use app\models\db\{Amendment, MotionSection};
 use app\models\mergeAmendments\Init;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var MotionSection $section
@@ -62,8 +63,8 @@ $linesAria = str_replace(['%FROM%', '%TO%'], [$firstLineNo, $lastLineNo], Yii::t
             ?>
         </div>
         <div class="changedIndicator unchanged"><span
-                class="glyphicon glyphicon-edit" title="<?= Yii::t('amend', 'merge_changed') ?>"
-                aria-label="<?= Yii::t('amend', 'merge_changed') ?>"></span></div>
+                class="glyphicon glyphicon-edit" title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'merge_changed')) ?>"
+                aria-label="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'merge_changed')) ?>"></span></div>
     </div>
     <div class="changeToolbar">
         <div class="statuses" data-amendments="<?= Html::encode(json_encode($jsStatusData)) ?>"></div>

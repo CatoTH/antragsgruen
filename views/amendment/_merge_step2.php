@@ -4,6 +4,7 @@ use app\components\Diff\SingleAmendmentMergeViewParagraphData;
 use app\components\UrlHelper;
 use app\models\db\Amendment;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var Amendment $amendment
@@ -90,7 +91,7 @@ foreach ($amendment->getActiveSections() as $section) {
                         <div class="originalVersion modifyText">
                             <div id="new_paragraphs_original_<?= $formSecPar ?>"
                                  class="<?= $parForm ?> texteditor motionTextFormattings texteditorBox"
-                                 title="<?= Yii::t('amend', 'merge1_modify_title') ?>" data-track-changed="1">
+                                 title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'merge1_modify_title')) ?>" data-track-changed="1">
                                 <?= $parDat->plain ?>
                             </div>
                         </div>
@@ -100,7 +101,7 @@ foreach ($amendment->getActiveSections() as $section) {
                             <div class="modifiedVersion modifyText">
                                 <div id="new_paragraphs_modified_<?= $formSecPar ?>"
                                      class="<?= $parForm ?> texteditor motionTextFormattings texteditorBox"
-                                     title="<?= Yii::t('amend', 'merge1_modify_title') ?>" data-track-changed="1">
+                                     title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'merge1_modify_title')) ?>" data-track-changed="1">
                                     <?= $parDat->modPlain ?>
                                 </div>
                             </div>

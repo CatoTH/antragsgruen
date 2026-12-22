@@ -9,6 +9,7 @@
 
 use app\models\db\{IMotion, IProposal, User};
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 $consultation = $imotion->getMyConsultation();
 ?>
@@ -23,12 +24,12 @@ $consultation = $imotion->getMyConsultation();
         ?>
         <div>
             <input type="text" name="proposalNotificationFrom" id="proposalNotificationFrom" class="form-control"
-                   title="<?= Yii::t('amend', 'proposal_notify_name') ?>"
+                   title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'proposal_notify_name')) ?>"
                    placeholder="<?= Html::encode($placeholderName) ?>">
         </div>
         <div>
             <input type="text" name="proposalNotificationReply" id="proposalNotificationReply" class="form-control"
-                   title="<?= Yii::t('amend', 'proposal_notify_replyto') ?>"
+                   title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('amend', 'proposal_notify_replyto')) ?>"
                    placeholder="<?= Html::encode($placeholderReplyTo) ?>">
         </div>
     </div>

@@ -4,6 +4,7 @@ use app\components\UrlHelper;
 use app\models\db\{Consultation, User};
 use app\models\proposedProcedure\Factory;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var \yii\web\View $this
@@ -32,7 +33,7 @@ foreach (Factory::getPublishedClosedVotingBlocks($consultation) as $votingBlockT
 
 $CONSTANTS = include(__DIR__ . DIRECTORY_SEPARATOR . '_constants.php');
 
-$fullscreenButton = '<button type="button" title="' . Yii::t('motion', 'fullscreen') . '" class="btn btn-link btnFullscreen"
+$fullscreenButton = '<button type="button" title="' . HTMLTools::encodeTranslationForAttribute(Yii::t('motion', 'fullscreen')) . '" class="btn btn-link btnFullscreen"
         data-antragsgruen-widget="frontend/FullscreenToggle">
         <span class="glyphicon glyphicon-fullscreen" aria-hidden="true"></span>
         <span class="sr-only">' . Yii::t('motion', 'fullscreen') . '</span>

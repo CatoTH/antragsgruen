@@ -8,7 +8,7 @@ use app\models\AdminTodoItem;
 use app\models\settings\{AntragsgruenApp, PrivilegeQueryContext, Privileges};
 use app\models\exceptions\{ExceptionBase, ResponseException};
 use app\models\http\HtmlErrorResponse;
-use app\components\{IMotionSorter, IMotionStatusFilter, RequestContext, UrlHelper};
+use app\components\{IMotionSorter, IMotionStatusFilter, RequestContext, UrlHelper, HTMLTools};
 use app\models\db\{Amendment, AmendmentSupporter, Consultation, ConsultationSettingsTag, IMotion, ISupporter, Motion, MotionSupporter, User};
 use yii\helpers\Html;
 
@@ -780,7 +780,7 @@ class AdminMotionFilterForm
 
         $str .= '<div>
             <input id="initiatorSelect" class="typeahead form-control" type="text"
-                placeholder="' . \Yii::t('admin', 'filter_initiator_name') . '"
+                placeholder="' . HTMLTools::encodeTranslationForAttribute(\Yii::t('admin', 'filter_initiator_name')) . '"
                 name="Search[initiator]" value="' . Html::encode($this->initiator ?: '') . '"
                 data-values="' . Html::encode(json_encode($values, JSON_THROW_ON_ERROR)) . '"></div>';
         $str .= '</div>';

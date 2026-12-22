@@ -2,6 +2,7 @@
 
 use app\models\db\{Consultation, ConsultationSettingsTag};
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var int[] $tagIds
@@ -31,7 +32,7 @@ if ($consultation->getSettings()->allowMultipleTags) {
         if (in_array($id, $tagIds)) {
             echo ' checked';
         }
-        echo ' title="' . Yii::t('motion', 'tag_tags') . '"> ' . Html::encode($tag->title) . '</label>';
+        echo ' title="' . HTMLTools::encodeTranslationForAttribute(Yii::t('motion', 'tag_tags')) . '"> ' . Html::encode($tag->title) . '</label>';
     }
     echo '</fieldset>';
 } elseif (count($tags) === 1) {

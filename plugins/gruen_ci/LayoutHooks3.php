@@ -5,6 +5,7 @@ namespace app\plugins\gruen_ci;
 use app\components\UrlHelper;
 use app\models\layoutHooks\{Hooks, Layout};
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 class LayoutHooks3 extends Hooks
 {
@@ -20,7 +21,7 @@ class LayoutHooks3 extends Hooks
         $str .= '</div>';
 
         $str .= '<div class="mainMenu">';
-        $str .= '<nav class="navbar" aria-label="' . \Yii::t('base', 'aria_mainmenu') . '">
+        $str .= '<nav class="navbar" aria-label="' . HTMLTools::encodeTranslationForAttribute(\Yii::t('base', 'aria_mainmenu')) . '">
         <div class="navbar-inner">';
         $str .= Layout::getStdNavbarHeader();
         $str .= '</div>

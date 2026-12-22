@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use app\components\{Captcha, UrlHelper};
+use app\components\{Captcha, UrlHelper, HTMLTools};
 use yii\helpers\Html;
 
 /**
@@ -68,7 +68,7 @@ echo Html::beginForm(UrlHelper::createUrl($params), 'post', ['id' => 'confirmAcc
 
     <div class="saveResetRow">
         <div class="save">
-            <input type="submit" value="<?= Yii::t('user', 'confirm_btn_do') ?>" class="btn btn-primary">
+            <input type="submit" value="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('user', 'confirm_btn_do')) ?>" class="btn btn-primary">
         </div>
 
         <?php if ($allowResend) { ?>

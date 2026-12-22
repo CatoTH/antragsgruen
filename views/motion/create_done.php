@@ -3,6 +3,7 @@
 use app\components\UrlHelper;
 use app\models\db\Motion;
 use yii\helpers\Html;
+use app\components\HTMLTools;
 
 /**
  * @var Yii\web\View $this
@@ -73,7 +74,7 @@ if ($motion->status === Motion::STATUS_COLLECTING_SUPPORTERS) {
             <div class="input-group">
                 <span class="input-group-btn">
                     <button class="btn btn-default" type="button" data-clipboard-target="#urlSharing"
-                            title="<?= Yii::t('motion', 'copy_to_clipboard') ?>">
+                            title="<?= HTMLTools::encodeTranslationForAttribute(Yii::t('motion', 'copy_to_clipboard')) ?>">
                         <span class="glyphicon glyphicon-copy" aria-hidden="true"></span>
                         <span class="sr-only"><?= Yii::t('motion', 'copy_to_clipboard') ?></span>
                     </button>
