@@ -62,7 +62,6 @@ class Base extends Controller
     {
         /** @var Response $response */
         $response = Yii::$app->response;
-        $response->headers->add('X-Xss-Protection', '1');
         $response->headers->add('X-Content-Type-Options', 'nosniff');
         $response->headers->add('X-Frame-Options', 'sameorigin');
 
