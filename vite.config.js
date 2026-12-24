@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import { scssPlugin } from './assets/vite/scss-plugin.js';
 import { legacyBundlesPlugin } from './assets/vite/legacy-bundles-plugin.js';
 import { copyNpmFilesPlugin } from './assets/vite/copy-npm-files-plugin.js';
+import { pdfjsViewerPlugin } from './assets/vite/pdfjs-viewer-plugin.js';
 
 // Antragsgrün serves unbundled ES modules to the browser (see StaticResourceTools):
 // PHP views import files like /js/modules/backend/VotingAdmin.js directly, and an
@@ -32,6 +33,7 @@ export default defineConfig({
         scssPlugin(),
         legacyBundlesPlugin(),
         copyNpmFilesPlugin(),
+        pdfjsViewerPlugin(),
     ],
     build: {
         outDir: 'web',

@@ -537,9 +537,14 @@ pnpm run build
 ```shell
 docs/update-pdfjs.php            # latest release
 docs/update-pdfjs.php 6.5.438    # a specific release
+pnpm run build                   # minifies the scripts
 ```
 
-The script downloads the legacy build of the [release](https://github.com/mozilla/pdf.js/releases) and copies it unmodified to `web/js/pdfjs-viewer/build` and `web/js/pdfjs-viewer/web` (only `*.mjs` is renamed to `*.js`, as many web servers do not serve `.mjs` with a JavaScript MIME type). It also regenerates `views/motion/pdf_embed.php` from the release's `viewer.html`.
+The script downloads the legacy build of the [release](https://github.com/mozilla/pdf.js/releases) and copies it unmodified (only `*.mjs` is renamed to `*.js`, as many web servers do not serve `.mjs` with a JavaScript MIME type):
+* The scripts go to `web_src/pdfjs-viewer/`, which is not part of the distribution. `pnpm run build` minifies them into `web/js/pdfjs-viewer/` (see `assets/vite/pdfjs-viewer-plugin.js`).
+* All other resources (CSS, images, locales, fonts, ...) go directly to `web/js/pdfjs-viewer/build` and `web/js/pdfjs-viewer/web`.
+
+It also regenerates `views/motion/pdf_embed.php` from the release's `viewer.html`.
 
 Antragsgrün-specific changes live in separate files that are not touched by the update. After an update, check that the CSS variables and viewer options they set still exist in the new release:
 * `web/js/pdfjs-viewer/antragsgruen.css` (colors, hidden buttons for printing / saving / opening files)
