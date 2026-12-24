@@ -71,7 +71,7 @@ importers:
         version: 0.11.32
       '@vitejs/plugin-vue':
         specifier: ^6.1.2
-        version: 6.1.2(vite@8.4.4(sass@1.109.0)(terser@5.51.4))(vue@3.5.48)
+        version: 6.1.2(vite@8.4.5(sass@2.2.0)(terser@5.51.4))(vue@3.5.48)
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -94,14 +94,14 @@ importers:
         specifier: ^8.5.35
         version: 8.5.35
       sass:
-        specifier: ^1.109.0
-        version: 1.109.0
+        specifier: ^2.2.0
+        version: 2.2.0
       terser:
         specifier: ^5.51.4
         version: 5.51.4
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(sass@1.109.0)(terser@5.51.4)
+        specifier: ^8.4.5
+        version: 8.4.5(sass@2.2.0)(terser@5.51.4)
 
 packages:
 
@@ -1074,8 +1074,8 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  sass@1.109.0:
-    resolution: {integrity: sha512-tjCm9Z8mutJQqosjpjrupwdUNo47XyH7l4oqvURS/Gyz1WlBeEV+Jo0ZOyhlIZrmFi+2Zz196Sa/bkX8l1lPRw==}
+  sass@2.2.0:
+    resolution: {integrity: sha512-+siJGE7GCLFbsU2n1E0QsqE0qwCqDRFTkCV12yfjTvHGT5i/n5GRYQia+IdbSQgKmAi6kxiZbd9ePPKqPA2RkA==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -1155,8 +1155,8 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1526,10 +1526,10 @@ snapshots:
     dependencies:
       '@types/jquery': 4.0.1
 
-  '@vitejs/plugin-vue@6.1.2(vite@8.4.4(sass@1.109.0)(terser@5.51.4))(vue@3.5.48)':
+  '@vitejs/plugin-vue@6.1.2(vite@8.4.5(sass@2.2.0)(terser@5.51.4))(vue@3.5.48)':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.4(sass@1.109.0)(terser@5.51.4)
+      vite: 8.4.5(sass@2.2.0)(terser@5.51.4)
       vue: 3.5.48
 
   '@vue/compiler-core@3.5.48':
@@ -2141,7 +2141,7 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.5.1
       '@rolldown/binding-win32-x64-msvc': 1.5.1
 
-  sass@1.109.0:
+  sass@2.2.0:
     dependencies:
       chokidar: 5.0.0
       immutable: 5.2.1
@@ -2219,7 +2219,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite@8.4.4(sass@1.109.0)(terser@5.51.4):
+  vite@8.4.5(sass@2.2.0)(terser@5.51.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2229,7 +2229,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-      sass: 1.109.0
+      sass: 2.2.0
       terser: 5.51.4
 
   vue-draggable-plus@0.6.1(@types/sortablejs@1.15.9):
