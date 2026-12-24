@@ -40,7 +40,7 @@
         "postcss": "^8.5.35",
         "sass": "^1.109.0",
         "terser": "^5.51.4",
-        "vite": "^8.4.4"
+        "vite": "^8.4.5"
     },
     "directories": {
         "bin": "./bin/"
