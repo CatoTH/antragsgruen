@@ -34,9 +34,6 @@ return [
     'timeZone'   => 'UTC',
     'components' => [
         'db'         => $dbConnection,
-        'mailer'     => [
-            'useFileTransport' => true,
-        ],
     ],
     'params'     => $params
 ];
