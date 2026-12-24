@@ -8,7 +8,6 @@ return [
 'language' => 'Idioma',
 'default_dir' => 'Directori per defecte',
 'tmp_dir' => 'Directori temporal',
-'path_lualatex' => 'Ubicació de lualatex',
 'email_settings' => 'Configuracions d’e-mail',
 'email_from_address' => 'E-mail des de - Adreça',
 'email_from_name' => 'E-mail des de - Nom',

@@ -12,8 +12,6 @@ class ConfigurationChanger extends Module
 {
     private const DEFAULT_CONFIGURATION = [
         'confirmEmailAddresses' => true,
-        'xelatexPath'           => null,
-        'xdvipdfmx'             => null,
         'mailService'           => [
             'transport' => 'sendmail',
         ]

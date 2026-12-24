@@ -399,16 +399,12 @@ class MotionListController extends AdminBase
             if (is_a($imotion, Motion::class)) {
                 if ($selectedPdfLayout->isHtmlToPdfLayout()) {
                     $file = MotionLayoutHelper::createPdfFromHtml($imotion);
-                } elseif ($selectedPdfLayout->latexId !== null) {
-                    $file = MotionLayoutHelper::createPdfLatex($imotion);
                 } else {
                     $file = MotionLayoutHelper::createPdfTcpdf($imotion);
                 }
             } elseif (is_a($imotion, Amendment::class))  {
                 if ($selectedPdfLayout->isHtmlToPdfLayout()) {
                     $file = AmendmentLayoutHelper::createPdfFromHtml($imotion);
-                } elseif ($selectedPdfLayout->latexId !== null) {
-                    $file = AmendmentLayoutHelper::createPdfLatex($imotion);
                 } else {
                     $file = AmendmentLayoutHelper::createPdfTcpdf($imotion);
                 }

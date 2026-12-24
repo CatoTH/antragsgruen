@@ -1,5 +1,9 @@
 # Version history
 
+## Version 4.19.0 [not released yet]
+
+- The old LaTeX based PDF renderer is now gone (replaced by Weasyprint in 2024).
+
 ### Version 4.18.3 (2026-12-25)
 
 - This release is compatible with PHP 8.6.

@@ -5,7 +5,7 @@ namespace app\controllers;
 use app\models\exceptions\ResponseException;
 use app\models\forms\AdminMotionFilterForm;
 use app\views\pdfLayouts\IPDFLayout;
-use app\models\settings\{PrivilegeQueryContext, Privileges, AntragsgruenApp};
+use app\models\settings\{PrivilegeQueryContext, Privileges};
 use app\components\{IMotionStatusFilter, RequestContext, Tools, UrlHelper};
 use app\models\exceptions\NotFound;
 use app\models\http\{BinaryFileResponse,
@@ -15,7 +15,7 @@ use app\models\http\{BinaryFileResponse,
     ResponseInterface,
     RestApiResponse};
 use app\models\mergeAmendments\Init;
-use app\models\db\{Amendment, Consultation, IMotion, Motion, TexTemplate, User};
+use app\models\db\{Amendment, Consultation, IMotion, Motion, User};
 use app\models\exceptions\ExceptionBase;
 use app\models\MotionSectionChanges;
 use app\views\motion\LayoutHelper;
@@ -103,8 +103,7 @@ trait MotionExportTraits
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($motion->getMyMotionType());
 
-        $hasLaTeX = (AntragsgruenApp::getInstance()->xelatexPath || AntragsgruenApp::getInstance()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE && !$motion->getAlternativePdfSection()) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
@@ -112,8 +111,6 @@ trait MotionExportTraits
             $pdfData = $motion->getAlternativePdfSection()->getData();
         } elseif ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdfData = LayoutHelper::createPdfFromHtml($motion);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdfData = LayoutHelper::createPdfLatex($motion);
         } else {
             $pdfData = LayoutHelper::createPdfTcpdf($motion);
         }
@@ -138,18 +135,13 @@ trait MotionExportTraits
         $amendments = $motion->getVisibleAmendmentsSorted();
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($motion->getMyMotionType());
-        $hasLaTeX = (AntragsgruenApp::getInstance()->xelatexPath || AntragsgruenApp::getInstance()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
         if ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdfData = $this->renderPartial('pdf_amend_collection_html2pdf', [
                 'motion' => $motion, 'amendments' => $amendments
-            ]);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdfData = $this->renderPartial('pdf_amend_collection_tex', [
-                'motion' => $motion, 'amendments' => $amendments, 'texTemplate' => $motion->motionType->texTemplate
             ]);
         } else {
             $pdfData = $this->renderPartial('pdf_amend_collection_tcpdf', [
@@ -166,11 +158,11 @@ trait MotionExportTraits
         );
     }
 
-    private function getMotionsAndTemplate(string $motionTypeId, bool $inactive, bool $resolutions, bool $admin): array
+    /**
+     * @return IMotion[]
+     */
+    private function getMotionsForPdfExport(string $motionTypeId, bool $inactive, bool $resolutions, bool $admin): array
     {
-        /** @var TexTemplate $texTemplate */
-        $texTemplate = null;
-
         $showAdminMotions = $admin && User::havePrivilege($this->consultation, Privileges::PRIVILEGE_MOTION_SEE_UNPUBLISHED, null);
 
         $search = AdminMotionFilterForm::getForConsultationFromRequest(
@@ -191,22 +183,16 @@ trait MotionExportTraits
             if (!$imotion->isVisible() && !$showAdminMotions) {
                 continue;
             }
-            if ($texTemplate === null) {
-                $texTemplate       = $imotion->getMyMotionType()->texTemplate;
-                $imotionsFiltered[] = $imotion;
-            } elseif ($imotion->getMyMotionType()->texTemplate && $imotion->getMyMotionType()->texTemplate->id === $texTemplate->id) {
-                $imotionsFiltered[] = $imotion;
-            }
+            $imotionsFiltered[] = $imotion;
         }
 
-        return [$imotionsFiltered, $texTemplate];
+        return $imotionsFiltered;
     }
 
     public function actionFullpdf(string $motionTypeId = '', bool $inactive = false, bool $resolutions = false, bool $admin = false): ResponseInterface
     {
         try {
-            list($imotions, $texTemplate) = $this->getMotionsAndTemplate($motionTypeId, $inactive, $resolutions, $admin);
-            /** @var IMotion[] $imotions */
+            $imotions = $this->getMotionsForPdfExport($motionTypeId, $inactive, $resolutions, $admin);
             if (count($imotions) === 0) {
                 return new HtmlErrorResponse(404, \Yii::t('motion', 'none_yet'));
             }
@@ -218,15 +204,12 @@ trait MotionExportTraits
         }
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($imotions[0]->getMyMotionType());
-        $hasLaTeX = (AntragsgruenApp::getInstance()->xelatexPath || AntragsgruenApp::getInstance()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
         if ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdfData = $this->renderPartial('pdf_full_html2pdf', ['imotions' => $imotions]);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdfData = $this->renderPartial('pdf_full_tex', ['imotions' => $imotions, 'texTemplate' => $texTemplate]);
         } else {
             $pdfData = $this->renderPartial('pdf_full_tcpdf', ['imotions' => $imotions]);
         }
@@ -243,11 +226,10 @@ trait MotionExportTraits
     public function actionPdfcollection(string $motionTypeId = '', bool $inactive = false, bool $resolutions = false, bool $admin = false): ResponseInterface
     {
         try {
-            list($imotions, $texTemplate) = $this->getMotionsAndTemplate($motionTypeId, $inactive, $resolutions, $admin);
+            $imotions = $this->getMotionsForPdfExport($motionTypeId, $inactive, $resolutions, $admin);
             if (count($imotions) === 0) {
                 return new HtmlErrorResponse(404, \Yii::t('motion', 'filter_none_found'));
             }
-            /** @var IMotion[] $imotions */
             $motionType = $imotions[0]->getMyMotionType();
             if ($motionType->amendmentsOnly) {
                 $imotions = [];
@@ -267,15 +249,12 @@ trait MotionExportTraits
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($motionType);
 
-        $hasLaTeX = (AntragsgruenApp::getInstance()->xelatexPath || AntragsgruenApp::getInstance()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
         if ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdfData = $this->renderPartial('pdf_collection_html2pdf', ['imotions' => $imotions]);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdfData = $this->renderPartial('pdf_collection_tex', ['imotions' => $imotions, 'texTemplate' => $texTemplate]);
         } else {
             $pdfData = $this->renderPartial('pdf_collection_tcpdf', ['imotions' => $imotions]);
         }

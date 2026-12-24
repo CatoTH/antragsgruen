@@ -4,7 +4,7 @@ namespace app\controllers\admin;
 
 use app\models\api\motionType\MotionTypeUpdateRequest;
 use app\components\{DateTools, LanguageTools, UrlHelper};
-use app\models\db\{ConsultationMotionType, ConsultationSettingsMotionSection, TexTemplate, User};
+use app\models\db\{ConsultationMotionType, ConsultationSettingsMotionSection, User};
 use app\models\exceptions\{ExceptionBase, FormError};
 use app\models\http\{HtmlErrorResponse, HtmlResponse, RedirectResponse, ResponseInterface};
 use app\models\motionTypeTemplates\Application as ApplicationTemplate;
@@ -15,6 +15,7 @@ use app\models\motionTypeTemplates\ProgressReport as ProgressReportTemplate;
 use app\models\policies\{All, IPolicy, Nobody};
 use app\models\settings\{InitiatorForm, MotionSection, MotionType, Privileges};
 use app\models\supportTypes\SupportBase;
+use app\views\pdfLayouts\IPDFLayout;
 
 class MotionTypeController extends AdminBase
 {
@@ -283,10 +284,7 @@ class MotionTypeController extends AdminBase
                     $motionType->supportTypeAmendments = null;
 
                     $motionType->setSettingsObj(new MotionType(null));
-
-                    /** @var TexTemplate[] $texTemplates */
-                    $texTemplates              = TexTemplate::find()->all();
-                    $motionType->texTemplateId = (count($texTemplates) > 0 ? $texTemplates[0]->id : null);
+                    $motionType->pdfLayout = IPDFLayout::getDefaultLayoutId();
                 }
             }
             if ($inheritScreening) {

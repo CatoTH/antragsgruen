@@ -686,7 +686,6 @@ Comme <strong>aucun envoi d\'email n\'est configuré</strong>, tu dois saisir to
     'motion_type_templ_progress' => 'Rapports d\'avancement',
     'motion_type_templ_progressh' => 'Texte de résolution accompagné d\'un champ de texte simple et modifiable pour décrire l\'avancement. <a href="https://motion.tools/help/progress-reports" target="_blank"><span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span> Plus d\'informations</a>',
     'motion_type_create_sidebar' => 'Appel à créer sous forme de gros bouton coloré',
-    'motion_type_latex_warning' => '<strong>Remarque :</strong> LaTeX est actuellement configuré pour la génération de PDF. Cela ne sera plus pris en charge à partir de la prochaine version d\'Antragsgrün. Merci d\'utiliser <a href="https://github.com/CatoTH/antragsgruen/blob/main/README.md">Weasyprint</a> à la place.',
     'motion_type_export_pp' => 'Inclure la procédure proposée dans les PDF et exports',
     'motion_type_title_intro' => 'Préfixe du titre',
     'motion_type_supp_female_min' => 'Min. de soutiens (femmes)',

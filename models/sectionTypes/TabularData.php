@@ -4,7 +4,6 @@ namespace app\models\sectionTypes;
 
 use app\components\html2pdf\Content as HtmlToPdfContent;
 use app\models\db\MotionSection;
-use app\components\latex\{Content as LatexContent, Exporter};
 use app\models\db\Consultation;
 use app\views\pdfLayouts\{IPDFLayout, IPdfWriter};
 use yii\helpers\Html;
@@ -236,7 +235,7 @@ class TabularData extends ISectionType
                 continue;
             }
             $return .= $rows[$rowId]->title . ': ';
-            $return .= Exporter::encodeHTMLString($rows[$rowId]->formatRow($rowData));
+            $return .= $rows[$rowId]->formatRow($rowData);
             $return .= "\n";
         }
         return $return;
@@ -245,51 +244,6 @@ class TabularData extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return '@TODO'; // @TODO
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        $data = json_decode($this->section->getData(), true);
-        if (!isset($data['rows'])) {
-            return;
-        }
-        $type = $this->section->getSettings();
-        $rows = static::getTabularDataRowsFromData($type->data);
-        /*
-        if ($isRight) {
-            // This breaks the LaTeX, if there is no preceding content for the newline. Without the newline, however, the second line gets moved up.
-            $content->textRight .= '\vspace{-0.3cm}\newline';
-        }
-        */
-        foreach ($data['rows'] as $rowId => $rowData) {
-            if (!isset($rows[$rowId]) || $rows[$rowId]->formatRow($rowData) === '') {
-                continue;
-            }
-            if ($isRight) {
-                $content->textRight .= '\textbf{' . Exporter::encodePlainString($rows[$rowId]->title) . ':}';
-                $content->textRight .= "\\newline\n";
-                $content->textRight .= Exporter::encodePlainString($rowData);
-                $content->textRight .= '\vspace{0.2cm}';
-                $content->textRight .= "\\newline\n";
-            } else {
-                $content->textMain .= '\textbf{' . Exporter::encodePlainString($rows[$rowId]->title) . ':}';
-                $content->textMain .= "\\newline\n";
-                $content->textMain .= Exporter::encodeHTMLString($rows[$rowId]->formatRow($rowData));
-                $content->textMain .= "\\newline\n";
-            }
-        }
-        if ($isRight) {
-            $content->textRight .= '\newline' . "\n";
-        }
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        if ($isRight) {
-            $content->textRight .= '[TEST DATA]'; // @TODO
-        } else {
-            $content->textMain .= '[TEST DATA]'; // @TODO
-        }
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

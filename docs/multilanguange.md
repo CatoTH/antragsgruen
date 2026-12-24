@@ -374,7 +374,7 @@ Rendered output now varies by reader language, so language had to enter every re
 the motion view-cache key (`views/motion/LayoutHelper::getViewCacheKey()`), PDF cache keys
 (`Motion`/`Amendment::getPdfCacheKey()`, one cached PDF per language), the consultation homepage/tag
 caches (`views/consultation/LayoutHelper.php`), the proposed-procedure cache, and the amendment
-diff/TeX rendering caches (both embed `\Yii::t()`-translated strings).
+diff rendering cache (it embeds `\Yii::t()`-translated strings).
 
 `LanguageTools::getContentLanguages(?Consultation $consultation): array` returns every supported
 language on a multi-language site, else a single-element array with the consultation's primary

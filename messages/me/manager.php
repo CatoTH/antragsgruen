@@ -8,7 +8,6 @@ return [
     'language' => 'Jezik', // Original: Language
     'default_dir' => 'Zadano odredište', // Original: Default directory
     'tmp_dir' => 'Privremeno odredište', // Original: Temporary directory
-    'path_lualatex' => 'Lokacija lualatexa', // Original: Location of lualatex
     'email_settings' => 'Postavke e-pošte', // Original: E-mail settings
     'email_from_address' => 'E-mail od - Adresa', // Original: E-mail from - Address
     'email_from_name' => 'E-pošta od - Ime i prezime', // Original: E-mail from - Name

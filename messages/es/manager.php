@@ -8,7 +8,6 @@ return [
     'language' => 'Idioma',
     'default_dir' => 'Directorio predeterminado',
     'tmp_dir' => 'Directorio temporal',
-    'path_lualatex' => 'Ubicación de lualatex',
     'email_settings' => 'Configuración de correo electrónico',
     'email_from_address' => 'Remitente del correo - Dirección',
     'email_from_name' => 'Remitente del correo - Nombre',

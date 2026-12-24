@@ -183,9 +183,6 @@ class SitePurger
         self::exec('DELETE FROM userGroup WHERE groupId IN (SELECT id FROM consultationUserGroup WHERE siteId = :siteId)', $params);
         self::exec('DELETE FROM consultationUserGroup WHERE siteId = :siteId', $params);
 
-        // Only reachable now that the motion types referencing them are gone with the consultations
-        self::exec('DELETE FROM texTemplate WHERE siteId = :siteId', $params);
-
         self::exec('DELETE FROM emailLog WHERE fromSiteId = :siteId', $params);
         self::exec('DELETE FROM backgroundJob WHERE siteId = :siteId', $params);
 

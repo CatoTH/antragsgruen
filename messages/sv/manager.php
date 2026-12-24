@@ -8,7 +8,6 @@ return [
     'language' => 'Språk',
     'default_dir' => 'Standardkatalog',
     'tmp_dir' => 'Temporär katalog',
-    'path_lualatex' => 'Plats för lualatex',
     'email_settings' => 'E-postinställningar',
     'email_from_address' => 'E-postavsändare - Adress',
     'email_from_name' => 'E-postavsändare - Namn',

@@ -346,9 +346,6 @@ class EnvironmentConfigLoader
         if ($path = self::getEnv('QPDF_PATH')) {
             $config['qpdfPath'] = $path;
         }
-        if ($path = self::getEnv('LUALATEX_PATH')) {
-            $config['lualatexPath'] = $path;
-        }
 
         // Blocked subdomains (comma-separated list)
         if ($blocked = self::getEnv('BLOCKED_SUBDOMAINS')) {

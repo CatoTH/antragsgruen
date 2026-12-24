@@ -35,8 +35,7 @@ class AmendmentController extends Base
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($amendment->getMyMotionType());
 
-        $hasLaTeX = ($this->getParams()->xelatexPath || $this->getParams()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
@@ -46,8 +45,6 @@ class AmendmentController extends Base
 
         if ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdf = LayoutHelper::createPdfFromHtml($amendment);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdf = LayoutHelper::createPdfLatex($amendment);
         } else {
             $pdf = LayoutHelper::createPdfTcpdf($amendment);
         }
@@ -72,15 +69,10 @@ class AmendmentController extends Base
         if (count($amendments) === 0) {
             return new HtmlErrorResponse(404, \Yii::t('amend', 'none_yet'));
         }
-        $texTemplate = null;
         $toShowAmendments = [];
         foreach ($amendments as $amendmentGroups) {
             if ($amendmentGroups['motion']->getMyMotionType()->amendmentsOnly) {
                 continue;
-            }
-            // If we have multiple motion types, we just take the template from the first one.
-            if ($texTemplate === null) {
-                $texTemplate = $amendmentGroups['motion']->getMyMotionType()->texTemplate;
             }
             $toShowAmendments = array_merge($toShowAmendments, $amendmentGroups['amendments']);
         }
@@ -90,8 +82,7 @@ class AmendmentController extends Base
 
         $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($amendments[0]['motion']->getMyMotionType());
 
-        $hasLaTeX = ($this->getParams()->xelatexPath || $this->getParams()->lualatexPath);
-        if (!($hasLaTeX && $selectedPdfLayout->latexId !== null) && $selectedPdfLayout->id === null) {
+        if ($selectedPdfLayout->id === IPDFLayout::LAYOUT_NONE) {
             return new HtmlErrorResponse(404, \Yii::t('motion', 'err_no_pdf'));
         }
 
@@ -101,11 +92,6 @@ class AmendmentController extends Base
 
         if ($selectedPdfLayout->isHtmlToPdfLayout()) {
             $pdf = $this->renderPartial('pdf_collection_html2pdf', ['amendments' => $toShowAmendments]);
-        } elseif ($selectedPdfLayout->latexId !== null) {
-            $pdf = $this->renderPartial('pdf_collection_tex', [
-                'amendments'  => $toShowAmendments,
-                'texTemplate' => $texTemplate,
-            ]);
         } else {
             $pdf = $this->renderPartial('pdf_collection_tcpdf', ['amendments' => $toShowAmendments]);
         }

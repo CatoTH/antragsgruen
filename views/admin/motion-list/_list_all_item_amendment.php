@@ -125,7 +125,7 @@ if ($colTags) {
     echo '<td class="tagsCol">' . implode(', ', $tags) . '</td>';
 }
 echo '<td class="exportCol">';
-if ($motionType->texTemplateId || $motionType->pdfLayout !== -1) {
+if ($motionType->pdfLayout !== -1) {
     echo HtmlTools::createExternalLink('PDF', UrlHelper::createAmendmentUrl($entry, 'pdf'), ['class' => 'pdf']) . ' / ';
 }
 echo Html::a('ODT', UrlHelper::createAmendmentUrl($entry, 'odt'), ['class' => 'odt']);

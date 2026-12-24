@@ -52,15 +52,6 @@ $supportSett = $motionType->getMotionSupportTypeClass()->getSettingsObj();
         </div>
     </div>
 
-    <?php
-    $params = \app\models\settings\AntragsgruenApp::getInstance();
-    if (($params->xelatexPath || $params->lualatexPath) && !$params->weasyprintPath) {
-        echo '<div class="alert alert-danger" role="alert"><p>';
-        echo Yii::t('admin', 'motion_type_latex_warning');
-        echo '</p></div>';
-    }
-    ?>
-
     <fieldset class="thumbnailedLayoutSelector">
         <legend class="sr-only"><?= Yii::t('admin', 'motion_type_pdf_layout') ?></legend>
         <?php

@@ -6,7 +6,6 @@ namespace app\views\motion;
 
 use app\components\{HashedStaticCache, IMotionStatusFilter, LanguageTools, Tools, UrlHelper, HTMLTools};
 use app\components\html2pdf\{Content as HtmlToPdfContent, Html2PdfConverter};
-use app\components\latex\{Content as LatexContent, Exporter, Layout as LatexLayout};
 use app\components\diff\{AmendmentSectionFormatter, DiffRenderer};
 use app\models\db\{Amendment, AmendmentSection, ConsultationSettingsTag, IMotion, ISupporter, Motion, MotionProposal, MotionSection, User};
 use app\models\layoutHooks\Layout as LayoutHooks;
@@ -275,102 +274,6 @@ class LayoutHelper
 
     public static function getViewCacheKey(Motion $motion, ?string $language = null): string {
         return 'motion_view_' . $motion->id . '_' . ($language ?? LanguageTools::getCurrentLanguage());
-    }
-
-    /**
-     * @throws \app\models\exceptions\Internal
-     * @throws \Exception
-     */
-    public static function renderTeX(Motion $motion): LatexContent
-    {
-        $content                  = new LatexContent();
-        $content->template        = $motion->getMyMotionType()->texTemplate->texContent;
-        $content->lineLength      = $motion->getMyConsultation()->getSettings()->lineLength;
-        $content->logoData        = $motion->getMyConsultation()->getPdfLogoData();
-        $intro                    = explode("\n", $motion->getMyMotionType()->getSettingsObj()->pdfIntroduction);
-        $content->introductionBig = $intro[0];
-        if (count($intro) > 1) {
-            array_shift($intro);
-            $content->introductionSmall = implode("\n", $intro);
-        }
-        if ($motion->isResolution()) {
-            $names                = $motion->getMyConsultation()->getStatuses()->getStatusNames();
-            $content->titleRaw    = $motion->title;
-            $content->titlePrefix = $names[$motion->status] . "\n";
-            $content->titleLong   = $names[$motion->status] . ': ' . $motion->getTitleWithIntro();
-            $content->title       = $motion->getTitleWithIntro();
-        } else {
-            $content->titleRaw    = $motion->title;
-            $content->titlePrefix = $motion->getFormattedTitlePrefix();
-            $content->titleLong   = $motion->getTitleWithPrefix();
-            $content->title       = $motion->getTitleWithIntro();
-        }
-        $initiators = [];
-        foreach ($motion->getInitiators() as $init) {
-            $initiators[] = $init->getNameWithResolutionDate(false);
-        }
-        $initiatorsStr            = implode(', ', $initiators);
-        $content->author          = $initiatorsStr;
-        $content->publicationDate = Tools::formatMysqlDate($motion->datePublication);
-        $content->typeName        = $motion->getMyMotionType()->getTitleSingularForDisplay();
-
-        if ($motion->agendaItem) {
-            $content->agendaItemName = $motion->agendaItem->title;
-        }
-
-        foreach ($motion->getDataTable() as $key => $val) {
-            $content->motionDataTable .= Exporter::encodePlainString($key) . ':   &   ';
-            $content->motionDataTable .= Exporter::encodePlainString($val) . '   \\\\';
-        }
-
-        if ($motion->getMyMotionType()->getSettingsObj()->showProposalsInExports) {
-            $ppSections = self::getVisibleProposedProcedureSections($motion, null);
-        }
-
-        if ($motion->getMyMotionType()->getSettingsObj()->showProposalsInExports && !self::showProposedProceduresInline($motion)) {
-            /** @var array<array{title: string, section: ISectionType}> $ppSections */
-            foreach ($ppSections as $ppSection) {
-                $ppSection['section']->setTitlePrefix($ppSection['title']);
-                $ppSection['section']->printAmendmentTeX(false, $content);
-            }
-        }
-
-        foreach ($motion->getSortedSections(true) as $section) {
-            $isRight = $section->isLayoutRight();
-            $shownPp = false;
-            if ($motion->getMyMotionType()->getSettingsObj()->showProposalsInExports) {
-                /** @var array{array{title: string, section: TextSimple}} $ppSections */
-                foreach ($ppSections as $ppSection) {
-                    if ($ppSection['section']->getSectionId() === $section->sectionId) {
-                        $ppSection['section']->setDefaultToOnlyDiff(false);
-                        $ppSection['section']->printAmendmentTex($isRight, $content);
-                        $shownPp = true;
-                    }
-                }
-            }
-            if (!$shownPp) {
-                $section->getSectionType()->printMotionTeX($isRight, $content, $motion->getMyConsultation());
-            }
-        }
-        if ($content->textRight) {
-            // If there is a figure to the right, and the text of the main part is centered, then \newline\linebreak (BR) leads to
-            // broken text formatting. Therefore, we convert it into new paragraphs (P), where this problem does not appear.
-            $content->textMain = preg_replace('/([\S])\\\\newline\n(\\\\newline\n)*\\\\linebreak{}\n([\S])/siu', '$1' . "\n\n" . '$3', $content->textMain);
-        }
-
-        $limitedSupporters = LimitedSupporterList::createFromIMotion($motion);
-        if (count($limitedSupporters->supporters) > 0) {
-            $title             = Exporter::encodePlainString(\Yii::t('motion', 'supporters_heading'));
-            $content->textMain .= '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-            $supps             = [];
-            foreach ($limitedSupporters->supporters as $supp) {
-                $supps[] = $supp->getNameWithOrga();
-            }
-            $suppStr           = '<p>' . Html::encode(implode('; ', $supps)) . $limitedSupporters->truncatedToString(';') . '</p>';
-            $content->textMain .= Exporter::encodeHTMLString($suppStr);
-        }
-
-        return $content;
     }
 
     public static function printToPDF(IPdfWriter $pdf, IPDFLayout $pdfLayout, Motion $motion): void
@@ -734,33 +637,6 @@ class LayoutHelper
         }
 
         return $wrapWithContent($str);
-    }
-
-    /**
-     * @throws \app\models\exceptions\Internal
-     * @throws \Exception
-     */
-    public static function createPdfLatex(Motion $motion): string
-    {
-        $cache = HashedStaticCache::getInstance($motion->getPdfCacheKey(), null);
-        $cache->setIsBulky(true);
-        $cache->setIsSynchronized(true);
-
-        return $cache->getCached(function () use ($motion) {
-            $texTemplate = $motion->getMyMotionType()->texTemplate;
-
-            $layout             = new LatexLayout();
-            $layout->assetRoot  = \yii::$app->basePath . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR;
-            $layout->pluginRoot = \yii::$app->basePath . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
-            $layout->template   = $texTemplate->texLayout;
-            $layout->author     = $motion->getInitiatorsStr();
-            $layout->title      = $motion->getTitleWithPrefix();
-
-            $exporter = new Exporter($layout, AntragsgruenApp::getInstance());
-            $content  = LayoutHelper::renderTeX($motion);
-
-            return $exporter->createPDF([$content]);
-        });
     }
 
     /**
