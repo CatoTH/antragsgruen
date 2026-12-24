@@ -6,6 +6,13 @@ import ConfusingGlobals from 'confusing-browser-globals';
 
 const config = defineConfig(
     {
+        // Unmodified upstream PDF.js files, copied by docs/update-pdfjs.php
+        ignores: [
+            'web/js/pdfjs-viewer/build/**',
+            'web/js/pdfjs-viewer/web/**',
+        ],
+    },
+    {
         files: [
             'web/js/modules/**/*.js',
         ],

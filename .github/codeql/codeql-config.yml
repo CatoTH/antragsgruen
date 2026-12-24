@@ -1,0 +1,9 @@
+name: Antragsgrün CodeQL config
+
+# Unmodified third-party code, copied by docs/update-pdfjs.php (sources in web_src/, minified by the Vite build into web/).
+# It is analyzed upstream by Mozilla; scanning it here only produces alerts for code we do not maintain.
+# Our own integration files (web/js/pdfjs-viewer/antragsgruen*.js) are still analyzed.
+paths-ignore:
+  - web_src/pdfjs-viewer
+  - web/js/pdfjs-viewer/build
+  - web/js/pdfjs-viewer/web
