@@ -1,0 +1,45 @@
+/*
+ * Antragsgrün-specific styling of the PDF.js viewer, loaded after web/viewer.css.
+ * Keep web/viewer.css unmodified, so it can be replaced by docs/update-pdfjs.php.
+ * After updating PDF.js, check that these variables are still used in web/viewer.css.
+ */
+
+:root {
+  /* No dark mode, to match the surrounding page */
+  color-scheme: light;
+}
+
+@media not (forced-colors: active) {
+  :root {
+    --main-color: rgb(249 249 250);
+    --body-bg-color: rgb(255 255 255);
+
+    --toolbar-bg-color: #2c681b;
+    --toolbar-icon-bg-color: rgb(255 255 255);
+    --toolbar-icon-hover-bg-color: rgb(255 255 255);
+    --button-hover-color: rgb(255 255 255 / 0.2);
+    --toggled-btn-color: rgb(255 255 255);
+    --dropdown-btn-bg-color: rgb(255 255 255 / 0.04);
+    --field-color: rgb(255 255 255);
+    --field-bg-color: rgb(255 255 255 / 0.11);
+
+    --doorhanger-bg-color: #2c681b;
+    --doorhanger-hover-color: #3d9126;
+  }
+
+  #findbar,
+  #secondaryToolbar,
+  .editorParamsToolbar {
+    background: linear-gradient(90deg, #285f19 0%, #2c681b 100%);
+  }
+}
+
+/* No saving, printing or opening other files (shortcuts are blocked in antragsgruen-restrictions.js) */
+#downloadButton,
+#secondaryDownload,
+#printButton,
+#secondaryPrint,
+#secondaryOpenFile,
+#secondaryToolbarButtonContainer > :has(#secondaryDownload) + .horizontalToolbarSeparator {
+  display: none !important;
+}

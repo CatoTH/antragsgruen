@@ -32,6 +32,10 @@ function isRelevantForJsMap(SplFileInfo $file): bool {
     if (str_contains($file->getPathname(), "ckeditor")) {
         return false;
     }
+    if (str_contains($file->getPathname(), "pdfjs-viewer")) {
+        // Loaded by plain script tags in views/motion/pdf_embed.php, not through the import map
+        return false;
+    }
     if (str_contains($file->getPathname(), "assets")) {
         return false;
     }
@@ -87,7 +91,7 @@ foreach ($files as $file) {
         $relevantJsFiles[] = $file;
     }
     if (isWebRelevantForCDN($file)) {
-        $relative = explode("/web/", $file->getRealPath());
+        $relative = explode("/web/", $file->getRealPath(), 2); // Limit: subdirectories may be called "web" too (pdfjs-viewer/web/)
         copyWithDirectory($file, $cdnDir . "/" . $relative[1]);
     }
 }

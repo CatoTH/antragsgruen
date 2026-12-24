@@ -535,10 +535,17 @@ pnpm run build
 
 ### Updating PDF.JS
 
-* Download the [latest release](https://github.com/mozilla/pdf.js/releases)
-* `pnpm install`
-* `gulp dist-install`
-* Copy relevant files, redo changes in `viewer.html` and `viewer.css` (look for "Antragsgrün" in the comments)
+```shell
+docs/update-pdfjs.php            # latest release
+docs/update-pdfjs.php 6.5.438    # a specific release
+```
+
+The script downloads the legacy build of the [release](https://github.com/mozilla/pdf.js/releases) and copies it unmodified to `web/js/pdfjs-viewer/build` and `web/js/pdfjs-viewer/web` (only `*.mjs` is renamed to `*.js`, as many web servers do not serve `.mjs` with a JavaScript MIME type). It also regenerates `views/motion/pdf_embed.php` from the release's `viewer.html`.
+
+Antragsgrün-specific changes live in separate files that are not touched by the update. After an update, check that the CSS variables and viewer options they set still exist in the new release:
+* `web/js/pdfjs-viewer/antragsgruen.css` (colors, hidden buttons for printing / saving / opening files)
+* `web/js/pdfjs-viewer/antragsgruen.js` (resource URLs and viewer options, e.g. disabled editing)
+* `web/js/pdfjs-viewer/antragsgruen-restrictions.js` (blocked keyboard shortcuts and file drag & drop)
 
 ### Updating tc-lib-pdf fonts
 
