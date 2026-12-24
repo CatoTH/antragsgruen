@@ -383,7 +383,7 @@ lost. How the two are combined, which markers are used, how the renderer handles
 nesting, and what happens when no consistent result can be built is documented in
 [diff-pipeline.md § Part II](diff-pipeline.md#part-ii--amendments-amending-amendments).
 
-Exports (PDF, ODT, LaTeX, plain text) and the REST API are unchanged and still show the
+Exports (PDF, ODT, plain text) and the REST API are unchanged and still show the
 diff against the original motion text only.
 
 ## 7. Access/consistency checks

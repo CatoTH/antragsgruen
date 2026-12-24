@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace app\views\pdfLayouts;
 
-use app\models\db\{Amendment, Consultation, ConsultationMotionType, Motion, TexTemplate};
+use app\models\db\{Amendment, Consultation, ConsultationMotionType, Motion};
 use app\components\StaticResourceTools;
 use app\models\exceptions\Internal;
 use app\models\settings\AntragsgruenApp;
@@ -18,7 +18,7 @@ abstract class IPDFLayout
 
     public static function getTcpdfDefaultLayout(): PdfLayoutDescription
     {
-        return new PdfLayoutDescription(self::LAYOUT_TCPDF_DEFAULT, PdfLayoutDescription::RENDERER_PHP, null, 'Variant 1', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_byldk.png', ByLDK::class);
+        return new PdfLayoutDescription(self::LAYOUT_TCPDF_DEFAULT, PdfLayoutDescription::RENDERER_PHP, 'Variant 1', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_byldk.png', ByLDK::class);
     }
 
     public static function getWeasyprintDefaultLayout(): PdfLayoutDescription
@@ -26,7 +26,6 @@ abstract class IPDFLayout
         return new PdfLayoutDescription(
             self::LAYOUT_WEASYPRINT_DEFAULT,
             PdfLayoutDescription::RENDERER_WEASYPRINT,
-            null,
             'Default',
             StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_latex_bdk.png',
             null
@@ -39,10 +38,10 @@ abstract class IPDFLayout
     public static function getAvailableTcpdfClasses(): array
     {
         $pdfClasses = [
-            new PdfLayoutDescription(-1, PdfLayoutDescription::RENDERER_NONE, null, '- ' . \Yii::t('admin', 'pdf_templ_none') . ' -', null, null),
+            new PdfLayoutDescription(-1, PdfLayoutDescription::RENDERER_NONE, '- ' . \Yii::t('admin', 'pdf_templ_none') . ' -', null, null),
             self::getTcpdfDefaultLayout(),
-            new PdfLayoutDescription(1, PdfLayoutDescription::RENDERER_PHP, null, 'Variant 2', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_bdk.png', BDK::class),
-            new PdfLayoutDescription(2, PdfLayoutDescription::RENDERER_PHP, null, 'Variant 3', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_dbjr.png', DBJR::class),
+            new PdfLayoutDescription(1, PdfLayoutDescription::RENDERER_PHP, 'Variant 2', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_bdk.png', BDK::class),
+            new PdfLayoutDescription(2, PdfLayoutDescription::RENDERER_PHP, 'Variant 3', StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_dbjr.png', DBJR::class),
         ];
         foreach (AntragsgruenApp::getActivePlugins() as $plugin) {
             $pdfClasses = $plugin::getProvidedPdfLayouts($pdfClasses);
@@ -80,17 +79,6 @@ abstract class IPDFLayout
         $params = AntragsgruenApp::getInstance();
         if ($params->weasyprintPath) {
             $return[] = self::getWeasyprintDefaultLayout();
-        } elseif ($params->xelatexPath || $params->lualatexPath) {
-            /** @var TexTemplate[] $texLayouts */
-            $texLayouts = TexTemplate::find()->all();
-            foreach ($texLayouts as $layout) {
-                if ($layout->id === 1) {
-                    $preview = StaticResourceTools::getResolvedResourceBase() . 'img/pdf_preview_latex_bdk.png';
-                } else {
-                    $preview = null;
-                }
-                $return[] = new PdfLayoutDescription(null, PdfLayoutDescription::RENDERER_LATEX, $layout->id,  $layout->title, $preview, null);
-            }
         }
 
         self::$_availablePdfLayouts = $return;
@@ -100,20 +88,8 @@ abstract class IPDFLayout
 
     public static function getPdfLayoutForMotionType(ConsultationMotionType $motionType): PdfLayoutDescription
     {
-        $weasyPrintActive = AntragsgruenApp::getInstance()->weasyprintPath !== null;
-
         foreach (self::getSelectablePdfLayouts() as $layout) {
-            $isWeasyprint = $layout->isHtmlToPdfLayout();
-            if ($weasyPrintActive) {
-                if ($isWeasyprint && $motionType->texTemplateId !== null) {
-                    return $layout;
-                }
-            } else {
-                if ($layout->latexId !== null && $motionType->texTemplateId === $layout->latexId) {
-                    return $layout;
-                }
-            }
-            if ($motionType->texTemplateId === null && $layout->id === $motionType->pdfLayout) {
+            if ($layout->id === $motionType->pdfLayout) {
                 return $layout;
             }
         }
@@ -134,7 +110,7 @@ abstract class IPDFLayout
             return null;
         }
         foreach (static::getSelectablePdfLayouts() as $data) {
-            if ($data->id !== null && $data->id === $classId) {
+            if ($data->id === $classId) {
                 return $data;
             }
         }

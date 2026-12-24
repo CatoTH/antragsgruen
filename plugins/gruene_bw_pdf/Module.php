@@ -14,7 +14,6 @@ class Module extends ModuleBase
         $default[] = new PdfLayoutDescription(
             101,
             PdfLayoutDescription::RENDERER_WEASYPRINT,
-            null,
             'Grüne BaWü',
             null,
             HtmlToPdfLayout::class

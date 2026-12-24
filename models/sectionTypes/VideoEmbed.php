@@ -2,7 +2,7 @@
 
 namespace app\models\sectionTypes;
 
-use app\components\{html2pdf\Content as HtmlToPdfContent, HTMLTools, latex\Content as LatexContent, latex\Exporter};
+use app\components\{html2pdf\Content as HtmlToPdfContent, HTMLTools};
 use app\models\db\Consultation;
 use app\models\exceptions\FormError;
 use app\views\pdfLayouts\{IPDFLayout, IPdfWriter};
@@ -175,38 +175,6 @@ class VideoEmbed extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return ($this->isEmpty() ? '' : $this->section->getData());
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        if ($this->isEmpty()) {
-            return;
-        }
-        $title = Exporter::encodePlainString($this->getTitle());
-        $text = '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-        $text .= Exporter::encodeHTMLString('<p>' . HTMLTools::plainToHtml($this->section->getData()) . '</p>');
-
-        if ($isRight) {
-            $content->textRight .= $text;
-        } else {
-            $content->textMain .= $text;
-        }
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        if ($this->isEmpty()) {
-            return;
-        }
-        $title = Exporter::encodePlainString($this->getTitle());
-        $text = '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-        $text .= Exporter::encodeHTMLString('<p>' . HTMLTools::plainToHtml($this->section->getData()) . '</p>');
-
-        if ($isRight) {
-            $content->textRight .= $text;
-        } else {
-            $content->textMain .= $text;
-        }
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

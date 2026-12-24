@@ -25,7 +25,6 @@ use yii\db\{ActiveQuery, ActiveRecord};
  * @property ConsultationText[] $texts
  * @property ConsultationFile[] $files
  * @property ConsultationUserGroup[] $userGroups
- * @property TexTemplate $texTemplates
  */
 class Site extends ActiveRecord
 {
@@ -62,14 +61,6 @@ class Site extends ActiveRecord
     public function getUserGroups(): ActiveQuery
     {
         return $this->hasMany(ConsultationUserGroup::class, ['siteId' => 'id']);
-    }
-
-    /**
-     * @return ActiveQuery<TexTemplate>
-     */
-    public function getTexTemplates(): ActiveQuery
-    {
-        return $this->hasMany(TexTemplate::class, ['siteId' => 'id']);
     }
 
     /**

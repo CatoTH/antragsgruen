@@ -47,9 +47,6 @@ class AntragsgruenApp implements \JsonSerializable
     /** @var string[] */
     public array $blockedSubdomains = self::DEFAULT_BLOCKED_SUBDOMAINS;
     public int $autoLoginDuration = 31536000; // 1 Year
-    public ?string $xelatexPath = null; // @TODO OBSOLETE
-    public ?string $xdvipdfmx = null; // @TODO OBSOLETE
-    public ?string $lualatexPath = null;
     public ?string $weasyprintPath = null;
     public ?string $qpdfPath = null;
     public bool $pdfExportConcat = true;

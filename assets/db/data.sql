@@ -99,7 +99,8 @@ INSERT INTO `migration` (`version`, `apply_time`) VALUES
   ('m260711_000525_debate_item', '1783728325'),
   ('m260809_172443_proposal_status', '1786312066'),
   ('m260810_120000_speech_queue_amendment', '1786665600'),
-  ('m261012_120000_consultation_text_language', '1791806400')
+  ('m261012_120000_consultation_text_language', '1791806400'),
+  ('m261224_120000_remove_latex', '1798131600')
 ;
 
 SET SQL_MODE = @OLD_SQL_MODE;

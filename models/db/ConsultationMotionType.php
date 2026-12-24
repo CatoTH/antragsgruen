@@ -24,7 +24,6 @@ use yii\db\{ActiveQuery, ActiveRecord};
  * @property int $position
  * @property int $amendmentsOnly
  * @property int $pdfLayout
- * @property int|null $texTemplateId
  * @property string $deadlines
  * @property string $policyMotions
  * @property string $policyAmendments
@@ -46,7 +45,6 @@ use yii\db\{ActiveQuery, ActiveRecord};
  * @property Motion[] $motions
  * @property ConsultationText[] $consultationTexts
  * @property ConsultationAgendaItem[] $agendaItems
- * @property TexTemplate $texTemplate
  */
 class ConsultationMotionType extends ActiveRecord implements IHasPolicies
 {
@@ -118,14 +116,6 @@ class ConsultationMotionType extends ActiveRecord implements IHasPolicies
     public function getConsultationTexts(): ActiveQuery
     {
         return $this->hasMany(ConsultationText::class, ['motionTypeId' => 'id']);
-    }
-
-    /**
-     * @return ActiveQuery<TexTemplate>
-     */
-    public function getTexTemplate(): ActiveQuery
-    {
-        return $this->hasOne(TexTemplate::class, ['id' => 'texTemplateId']);
     }
 
     /**
@@ -448,8 +438,7 @@ class ConsultationMotionType extends ActiveRecord implements IHasPolicies
             if ($layout === null) {
                 throw new FormError('Unknown pdf_layout_id: ' . $dto->pdfLayoutId);
             }
-            $this->pdfLayout      = $layout->id ?? 0;
-            $this->texTemplateId  = $layout->latexId;
+            $this->pdfLayout = $layout->id;
         }
 
         if ($dto->motionSupportTypes !== null) {

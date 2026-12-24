@@ -8,7 +8,6 @@ return [
     'language'                => 'Language',
     'default_dir'             => 'Default directory',
     'tmp_dir'                 => 'Temporary directory',
-    'path_lualatex'           => 'Location of lualatex',
     'email_settings'          => 'E-mail settings',
     'email_from_address'      => 'E-mail from - Address',
     'email_from_name'         => 'E-mail from - Name',

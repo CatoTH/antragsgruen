@@ -5,10 +5,9 @@ namespace app\views\amendment;
 use app\components\{HashedStaticCache, HTMLTools, Tools};
 use app\components\diff\DiffRenderer;
 use app\components\html2pdf\{Content as HtmlToPdfContent, Html2PdfConverter};
-use app\components\latex\{Content as LatexContent, Exporter, Layout};
 use app\models\sectionTypes\{ISectionType, SectionLanguageMode, TextSimpleCommon};
 use app\views\pdfLayouts\{IHtmlToPdfLayout, IPdfWriter, IPDFLayout};
-use app\models\db\{Amendment, AmendmentProposal, AmendmentSection, ISupporter, TexTemplate};
+use app\models\db\{Amendment, AmendmentProposal, AmendmentSection, ISupporter};
 use app\models\LimitedSupporterList;
 use app\models\settings\AntragsgruenApp;
 use yii\helpers\Html;
@@ -87,88 +86,6 @@ class LayoutHelper
         return $html;
     }
 
-    public static function renderTeX(Amendment $amendment, TexTemplate $texTemplate): LatexContent
-    {
-        $content             = new LatexContent();
-        $content->template   = $texTemplate->texContent;
-        $content->titleRaw   = $amendment->getMyMotion()->title;
-        $content->title      = $amendment->getMyMotion()->getTitleWithIntro();
-        $content->lineLength = $amendment->getMyConsultation()->getSettings()->lineLength;
-        $content->logoData   = $amendment->getMyConsultation()->getPdfLogoData();
-        if (!$amendment->getMyConsultation()->getSettings()->hideTitlePrefix && $amendment->getFormattedTitlePrefix() !== '') {
-            $content->titlePrefix = $amendment->getFormattedTitlePrefix();
-        }
-        $content->titleLong       = $amendment->getFormattedTitlePrefix() . ' - ';
-        $content->titleLong       .= str_replace(
-            '%PREFIX%',
-            $amendment->getMyMotion()->getFormattedTitlePrefix(),
-            \Yii::t('amend', 'amendment_for_prefix')
-        );
-        $content->publicationDate = Tools::formatMysqlDate($amendment->datePublication);
-        $content->typeName        = \Yii::t('export', 'amendment');
-
-        $intro                    = explode("\n", $amendment->getMyMotionType()->getSettingsObj()->pdfIntroduction);
-        $content->introductionBig = $intro[0];
-        if (count($intro) > 1) {
-            array_shift($intro);
-            $content->introductionSmall = implode("\n", $intro);
-        }
-
-        $initiators = [];
-        foreach ($amendment->getInitiators() as $init) {
-            $initiators[] = $init->getNameWithResolutionDate(false);
-        }
-        $initiatorsStr   = implode(', ', $initiators);
-        $content->author = $initiatorsStr;
-
-        foreach ($amendment->getDataTable() as $key => $val) {
-            $content->motionDataTable .= Exporter::encodePlainString($key) . ':   &   ';
-            $content->motionDataTable .= Exporter::encodePlainString($val) . '   \\\\';
-        }
-
-        if ($amendment->changeEditorial !== '') {
-            $title             = Exporter::encodePlainString(\Yii::t('amend', 'editorial_hint'));
-            $content->textMain .= '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-            $content->textMain .= Exporter::getMotionLinesToTeX([$amendment->changeEditorial]) . "\n";
-        }
-
-        if ($amendment->getMyMotionType()->getSettingsObj()->showProposalsInExports) {
-            $ppSections = self::getVisibleProposedProcedureSections($amendment, null);
-            foreach ($ppSections as $ppSection) {
-                $ppSection['section']->setTitlePrefix($ppSection['title']);
-                $ppSection['section']->printAmendmentTeX(false, $content);
-            }
-        }
-
-        foreach ($amendment->getSortedSections(false) as $section) {
-            $sectionType = $section->getSectionType();
-            if ($amendment->getExtraDataKey(Amendment::EXTRA_DATA_VIEW_MODE_FULL)) {
-                $sectionType->setDefaultToOnlyDiff(false);
-            }
-            $sectionType->printAmendmentTeX(false, $content);
-        }
-
-        if ($amendment->changeExplanation !== '') {
-            $title             = Exporter::encodePlainString(\Yii::t('amend', 'reason'));
-            $content->textMain .= '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-            $content->textMain .= Exporter::getMotionLinesToTeX([$amendment->changeExplanation]) . "\n";
-        }
-
-        $limitedSupporters = LimitedSupporterList::createFromIMotion($amendment);
-        if (count($limitedSupporters->supporters) > 0) {
-            $title             = Exporter::encodePlainString(\Yii::t('amend', 'supporters'));
-            $content->textMain .= '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-            $supps             = [];
-            foreach ($limitedSupporters->supporters as $supp) {
-                $supps[] = $supp->getNameWithOrga();
-            }
-            $suppStr           = '<p>' . Html::encode(implode('; ', $supps)) . $limitedSupporters->truncatedToString(';') . '</p>';
-            $content->textMain .= Exporter::encodeHTMLString($suppStr);
-        }
-
-        return $content;
-    }
-
     public static function printToPDF(IPdfWriter $pdf, IPDFLayout $pdfLayout, Amendment $amendment): void
     {
         $pdfLayout->printAmendmentHeader($amendment);
@@ -226,29 +143,6 @@ class LayoutHelper
         static::printToPDF($pdf, $pdfLayout, $amendment);
 
         return $pdf->Output('', 'S');
-    }
-
-    public static function createPdfLatex(Amendment $amendment): string
-    {
-        $cache = \Yii::$app->cache->get($amendment->getPdfCacheKey());
-        if ($cache) {
-            return $cache;
-        }
-        $texTemplate = $amendment->getMyMotion()->motionType->texTemplate;
-
-        $layout             = new Layout();
-        $layout->pluginRoot = \yii::$app->basePath . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
-        $layout->assetRoot  = \yii::$app->basePath . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR;
-        $layout->template   = $texTemplate->texLayout;
-        $layout->author     = $amendment->getInitiatorsStr();
-        $layout->title      = $amendment->getTitle();
-
-        $exporter = new Exporter($layout, AntragsgruenApp::getInstance());
-        $content  = static::renderTeX($amendment, $texTemplate);
-        $pdf      = $exporter->createPDF([$content]);
-        \Yii::$app->cache->set($amendment->getPdfCacheKey(), $pdf);
-
-        return $pdf;
     }
 
     public static function renderPdfContentFromHtml(Amendment $amendment): HtmlToPdfContent

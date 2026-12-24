@@ -8,7 +8,6 @@ return [
     'language'                => 'Taal',
     'default_dir'             => 'Standaardmap',
     'tmp_dir'                 => 'Tijdelijke map',
-    'path_lualatex'           => 'Locatie van lualatex',
     'email_settings'          => 'E-mailinstellingen',
     'email_from_address'      => 'Afzender e-mailadres',
     'email_from_name'         => 'Afzender naam',

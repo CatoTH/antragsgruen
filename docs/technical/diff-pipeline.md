@@ -461,7 +461,7 @@ as a deletion plus an unrelated insertion. It works both on rendered strings
 | Entry point | Returns | Used by |
 |---|---|---|
 | `AmendmentSectionFormatter::getDiffSectionsWithNumbers()` | rendered paragraphs | "full text" mode, exports |
-| `AmendmentSectionFormatter::getDiffGroupsWithNumbers()` | `AffectedLineBlock[]` | "only changed" mode, PDF/ODT/TeX |
+| `AmendmentSectionFormatter::getDiffGroupsWithNumbers()` | `AffectedLineBlock[]` | "only changed" mode, PDF/ODT |
 | `Diff::compareHtmlParagraphs()` | rendered paragraphs | the two above |
 | `Diff::computeAffectedParagraphs()` | rendered paragraphs, changed ones only | tests only |
 | `Diff::compareHtmlParagraphsToWordArray()` | `DiffWord[][]` | merger, two-layer diff |
@@ -681,5 +681,5 @@ are not diffed paragraph by paragraph (title, image, PDF, tabular data) inherit
 `ISectionType::getAmendmentFormattedAgainstParentAmendment()`, which returns `null` unconditionally
 and takes the same path.
 
-Exports (PDF, ODT, LaTeX, plain text) and the REST API are untouched and still show the diff against
+Exports (PDF, ODT, plain text) and the REST API are untouched and still show the diff against
 the original motion text only.

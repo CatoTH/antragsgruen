@@ -3423,7 +3423,7 @@ components:
           type: string
           description: >
             Identifier of the PDF layout to use, matching one of the ids returned by the (not yet REST-exposed)
-            selectable-layouts list, e.g. "php0", "html2pdf3", "latex5". Sending an unknown id is a validation error.
+            selectable-layouts list, e.g. "php0" or "html2pdf3". Sending an unknown id is a validation error.
           example: php0
         motion_support_types:
           type: array

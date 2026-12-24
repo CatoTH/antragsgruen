@@ -57,14 +57,6 @@ echo '<div class="stdTwoCols">
   </div>
 </div>';
 
-echo '<div class="stdTwoCols">
-  <label class="leftColumn" for="lualatexPath">' . Yii::t('manager', 'path_lualatex') . ':</label>
-  <div class="rightColumn">
-    <input type="text" name="lualatexPath" placeholder="/usr/bin/lualatex"
-      value="' . Html::encode($config->lualatexPath) . '" class="form-control" id="lualatexPath">
-  </div>
-</div>';
-
 echo '</div>';
 
 

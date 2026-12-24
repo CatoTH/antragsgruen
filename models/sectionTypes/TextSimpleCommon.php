@@ -3,10 +3,9 @@
 namespace app\models\sectionTypes;
 
 use app\views\pdfLayouts\{IPDFLayout, IPdfWriter};
-use app\components\{HashedStaticCache, HTMLTools, LanguageTools, LineSplitter, UrlHelper};
+use app\components\{HashedStaticCache, HTMLTools, LineSplitter, UrlHelper};
 use app\components\diff\{AffectedLinesFilter, AmendmentSectionFormatter, DataTypes\AffectedLineBlock, DiffRenderer};
-use app\components\latex\{Content as LatexContent, Exporter};
-use app\models\db\{Amendment, AmendmentSection, Consultation, Motion, MotionSection};
+use app\models\db\{Amendment, AmendmentSection, Motion};
 use yii\helpers\Html;
 
 abstract class TextSimpleCommon extends Text {
@@ -340,135 +339,6 @@ abstract class TextSimpleCommon extends Text {
         $str .= '</div>';
 
         return $str;
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        if ($this->isEmpty()) {
-            return;
-        }
-
-        $tex = '';
-        /** @var MotionSection $section */
-        $section  = $this->section;
-        $settings = $section->getSettings();
-
-        $hasLineNumbers = !!$settings->lineNumbers;
-        $lineLength     = ($hasLineNumbers ? $consultation->getSettings()->lineLength : 0);
-        $fixedWidth     = !!$settings->fixedWidth;
-        $firstLine      = $section->getFirstLineNumber();
-
-        if ($settings->printTitle) {
-            $tex .= '\subsection*{\AntragsgruenSection ' . Exporter::encodePlainString($this->getTitle()) . '}' . "\n";
-        }
-
-        $cacheDeps = [$hasLineNumbers, $lineLength, $firstLine, $fixedWidth, $section->getData()];
-        $cache = HashedStaticCache::getInstance('printMotionTeX', $cacheDeps);
-        $tex2 = $cache->getCached(function () use ($section, $fixedWidth, $hasLineNumbers, $firstLine) {
-            $tex2 = '';
-            if ($fixedWidth || $hasLineNumbers) {
-                if ($hasLineNumbers) {
-                    $tex2 .= "\\linenumbers\n";
-                    $tex2 .= "\\resetlinenumber[" . $firstLine . "]\n";
-                }
-
-                $paragraphs = $section->getTextParagraphObjects($hasLineNumbers);
-                foreach ($paragraphs as $paragraph) {
-                    $tex2 .= Exporter::getMotionLinesToTeX($paragraph->lines) . "\n";
-                }
-
-                if ($hasLineNumbers) {
-                    if (str_ends_with($tex2, "\\newline\n")) {
-                        $tex2 = substr($tex2, 0, strlen($tex2) - 9) . "\n";
-                    }
-                    $tex2 .= "\n\\nolinenumbers\n";
-                }
-            } else {
-                $paras = $section->getTextParagraphLines();
-                foreach ($paras as $para) {
-                    $html = str_replace('###LINENUMBER###', '', implode('', $para->lines));
-                    $tex2 .= Exporter::getMotionLinesToTeX([$html]) . "\n";
-                }
-            }
-
-            return Exporter::fixLatexErrorsInFinalDocument($tex2);
-        });
-
-        if ($isRight) {
-            $content->textRight .= $tex . $tex2;
-        } else {
-            $content->textMain .= $tex . $tex2;
-        }
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        /** @var AmendmentSection $section */
-        $section    = $this->section;
-        $firstLine  = $section->getFirstLineNumber();
-        $lineLength = $section->getCachedConsultation()->getSettings()->lineLength;
-
-        // The rendered output embeds translated strings (diff line summaries, "motion_text" title
-        // fallback), so the reader's language must be part of the cache key.
-        $cacheDeps = [
-            $firstLine, $lineLength, $section->getOriginalMotionSection()->getData(), $section->data,
-            $section->getAmendment()->globalAlternative, LanguageTools::getCurrentLanguage(),
-        ];
-        $cache = HashedStaticCache::getInstance('printAmendmentTeX', $cacheDeps);
-        $tex = $cache->getCached(function () use ($section, $firstLine, $lineLength) {
-            $tex = '';
-            if ($section->getAmendment()->globalAlternative) {
-                $title = Exporter::encodePlainString($this->getTitle());
-                if ($title == \Yii::t('motion', 'motion_text')) {
-                    $titPattern = \Yii::t('amend', 'amendment_for_prefix');
-                    $title      = str_replace('%PREFIX%', $section->getMotion()->getFormattedTitlePrefix(), $titPattern);
-                }
-
-                $tex .= '\subsection*{\AntragsgruenSection ' . Exporter::encodePlainString($title) . '}' . "\n";
-                $tex .= Exporter::encodeHTMLString($section->data);
-            } else {
-                $formatter = new AmendmentSectionFormatter();
-                $formatter->setTextOriginal($section->getOriginalMotionSection()?->getData() ?? '');
-                $formatter->setTextNew($section->data);
-                $formatter->setFirstLineNo($firstLine);
-
-                $title = $this->getTitle();
-                if ($title == \Yii::t('motion', 'motion_text')) {
-                    $titPattern = \Yii::t('amend', 'amendment_for_prefix');
-                    $title = str_replace('%PREFIX%', $section->getMotion()->getFormattedTitlePrefix(), $titPattern);
-                }
-
-                if ($this->defaultOnlyDiff) {
-                    $diffGroups = $formatter->getDiffGroupsWithNumbers($lineLength, DiffRenderer::FORMATTING_CLASSES);
-
-                    if (count($diffGroups) > 0) {
-                        $tex .= '\subsection*{\AntragsgruenSection ' . Exporter::encodePlainString($title) . '}' . "\n";
-                        $html = TextSimple::formatDiffGroup($diffGroups, '', '<p></p>');
-
-                        $tex .= Exporter::encodeHTMLString($html);
-                    }
-                } else {
-                    $tex .= '\subsection*{\AntragsgruenSection ' . Exporter::encodePlainString($title) . '}' . "\n";
-
-                    $diffs = $formatter->getDiffSectionsWithNumbers($lineLength, DiffRenderer::FORMATTING_CLASSES);
-
-                    $lineNo = $firstLine;
-                    foreach ($diffs as $diffSection) {
-                        $lineNumbers = substr_count($diffSection, '###LINENUMBER###');
-                        $html = LineSplitter::replaceLinebreakPlaceholdersByMarkup($diffSection, !!$section->getSettings()->lineNumbers, $lineNo);
-                        $tex .= Exporter::encodeHTMLString($html);
-                        $lineNo += $lineNumbers;
-                    }
-                }
-            }
-            return $tex;
-        });
-
-        if ($isRight) {
-            $content->textRight .= $tex;
-        } else {
-            $content->textMain .= $tex;
-        }
     }
 
     public function getMotionPlainText(): string

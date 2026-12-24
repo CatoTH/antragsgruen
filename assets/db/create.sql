@@ -282,7 +282,6 @@ CREATE TABLE `###TABLE_PREFIX###consultationMotionType` (
   `settings`                     text DEFAULT NULL,
   `amendmentsOnly`               tinyint(4)   NOT NULL DEFAULT '0',
   `pdfLayout`                    int(11)      NOT NULL DEFAULT '0',
-  `texTemplateId`                int(11)               DEFAULT NULL,
   `deadlines`                    text,
   `policyMotions`                text         NOT NULL,
   `policyAmendments`             text         NOT NULL,
@@ -738,22 +737,6 @@ CREATE TABLE `###TABLE_PREFIX###speechSubqueue` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `texTemplate`
---
-
-CREATE TABLE `###TABLE_PREFIX###texTemplate` (
-  `id`         INT(11)      NOT NULL,
-  `siteId`     INT(11) DEFAULT NULL,
-  `title`      VARCHAR(100) NOT NULL,
-  `texLayout`  TEXT         NOT NULL,
-  `texContent` TEXT         NOT NULL
-)
-  ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `user`
 --
 
@@ -1014,8 +997,7 @@ ALTER TABLE `###TABLE_PREFIX###consultationLog`
 --
 ALTER TABLE `###TABLE_PREFIX###consultationMotionType`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `consultationId` (`consultationId`, `position`) USING BTREE,
-  ADD KEY `texLayout` (`texTemplateId`);
+  ADD KEY `consultationId` (`consultationId`, `position`) USING BTREE;
 
 --
 -- Indexes for table `consultationSettingsMotionSection`
@@ -1204,13 +1186,6 @@ ALTER TABLE `###TABLE_PREFIX###speechQueueItem`
   ADD KEY `fk_speechitem_queue` (`queueId`),
   ADD KEY `fk_speechitem_subqueue` (`subqueueId`),
   ADD KEY `fk_speechitem_user` (`userId`);
-
---
--- Indexes for table `texTemplate`
---
-ALTER TABLE `###TABLE_PREFIX###texTemplate`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `siteId` (`siteId`);
 
 --
 -- Indexes for table `user`
@@ -1423,11 +1398,6 @@ ALTER TABLE `###TABLE_PREFIX###speechSubqueue`
 ALTER TABLE `###TABLE_PREFIX###speechQueueItem`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
--- AUTO_INCREMENT for table `texTemplate`
---
-ALTER TABLE `###TABLE_PREFIX###texTemplate`
-  MODIFY `id` INT(11) NOT NULL AUTO_INCREMENT;
---
 -- AUTO_INCREMENT for table `user`
 --
 ALTER TABLE `###TABLE_PREFIX###user`
@@ -1577,8 +1547,7 @@ ALTER TABLE `###TABLE_PREFIX###consultationLog`
 -- Constraints for table `consultationMotionType`
 --
 ALTER TABLE `###TABLE_PREFIX###consultationMotionType`
-  ADD CONSTRAINT `consultationMotionType_ibfk_1` FOREIGN KEY (`consultationId`) REFERENCES `###TABLE_PREFIX###consultation` (`id`),
-  ADD CONSTRAINT `consultationMotionType_ibfk_2` FOREIGN KEY (`texTemplateId`) REFERENCES `###TABLE_PREFIX###texTemplate` (`id`);
+  ADD CONSTRAINT `consultationMotionType_ibfk_1` FOREIGN KEY (`consultationId`) REFERENCES `###TABLE_PREFIX###consultation` (`id`);
 
 --
 -- Constraints for table `consultationSettingsMotionSection`
@@ -1754,12 +1723,6 @@ ALTER TABLE `###TABLE_PREFIX###speechQueueItem`
   ADD CONSTRAINT `fk_speechitem_queue` FOREIGN KEY (`queueId`) REFERENCES `###TABLE_PREFIX###speechQueue` (`id`),
   ADD CONSTRAINT `fk_speechitem_subqueue` FOREIGN KEY (`subqueueId`) REFERENCES `###TABLE_PREFIX###speechSubqueue` (`id`),
   ADD CONSTRAINT `fk_speechitem_user` FOREIGN KEY (`userId`) REFERENCES `###TABLE_PREFIX###user` (`id`);
-
---
--- Constraints for table `texTemplate`
---
-ALTER TABLE `###TABLE_PREFIX###texTemplate`
-  ADD CONSTRAINT `texTemplate_ibfk_1` FOREIGN KEY (`siteId`) REFERENCES `###TABLE_PREFIX###site` (`id`);
 
 --
 -- Constraints for table `userConsultationScreening`

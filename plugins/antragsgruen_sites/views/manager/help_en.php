@@ -394,8 +394,8 @@ $controller->layoutParams->addBreadcrumb('Help');
     <p>Several PDF templates with different appearances are provided, covering different use cases. Which template to
         use can be chosen for each motion type individually, at Settings → Edit motion types → PDF Layout. Regular
         installations of Antragsgrün render PDFs using a rather simple PDF-generator, but for improved typography, PDF
-        generation based on LaTeX is supported as well. If you need other templates than provided, please contact us for
-        support.</p>
+        generation based on Weasyprint is supported as well. If you need other templates than provided, please contact us
+        for support.</p>
 
     <h3 id="odt">OpenDocument / Text documents</h3>
 

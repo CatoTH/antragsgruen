@@ -121,7 +121,7 @@ echo '<td class="exportCol"><div class="btn-group">
     PDF
   </button>
   <ul class="dropdown-menu">';
-if ($entry->getMyMotionType()->texTemplateId || $entry->getMyMotionType()->pdfLayout !== -1) {
+if ($entry->getMyMotionType()->pdfLayout !== -1) {
     echo '<li>' . HtmlTools::createExternalLink(
         str_replace('%TITLE%', Html::encode($entry->getMyMotionType()->titleSingular), Yii::t('admin', 'list_export_motion_only')),
         UrlHelper::createMotionUrl($entry, 'pdf'),

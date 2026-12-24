@@ -3,7 +3,6 @@
 namespace app\models\sectionTypes;
 
 use app\components\html2pdf\Content as HtmlToPdfContent;
-use app\components\latex\{Content as LatexContent, Exporter};
 use app\models\db\{AmendmentSection, Consultation};
 use app\models\forms\CommentForm;
 use app\views\pdfLayouts\{IPDFLayout, IPdfWriter};
@@ -170,34 +169,6 @@ class Title extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return $this->section->getData();
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        if ($isRight) {
-            $content->textRight .= Exporter::encodePlainString($this->getMotionPlainText());
-        } else {
-            $content->textMain .= Exporter::encodePlainString($this->getMotionPlainText());
-        }
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        /** @var AmendmentSection $section */
-        $section = $this->section;
-        if ($section->getOriginalMotionSection() && $section->data === $section->getOriginalMotionSection()->getData()) {
-            return;
-        }
-        $title = Exporter::encodePlainString($this->getTitle());
-        $tex   = '\subsection*{\AntragsgruenSection ' . $title . '}' . "\n";
-        $html  = '<p><strong>' . \Yii::t('amend', 'title_amend_to') . ':</strong><br>' .
-            Html::encode($this->section->getData()) . '</p>';
-        $tex .= Exporter::encodeHTMLString($html);
-        if ($isRight) {
-            $content->textRight .= $tex;
-        } else {
-            $content->textMain .= $tex;
-        }
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

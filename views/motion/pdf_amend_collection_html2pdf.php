@@ -2,12 +2,11 @@
 
 use app\components\Tools;
 use app\views\pdfLayouts\IPdfWriter;
-use app\models\db\{Amendment, Motion, TexTemplate};
+use app\models\db\{Amendment, Motion};
 use app\views\amendment\{LayoutHelper as AmendmentLayoutHelper};
 use app\views\motion\{LayoutHelper as MotionLayoutHelper};
 
 /**
- * @var TexTemplate $texTemplate
  * @var Motion $motion
  * @var Amendment[] $amendments
  */

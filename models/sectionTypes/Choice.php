@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\models\sectionTypes;
 
 use app\components\html2pdf\Content as HtmlToPdfContent;
-use app\components\latex\{Content as LatexContent, Exporter};
 use app\models\db\{ConsultationSettingsMotionSection, Consultation};
 use app\views\pdfLayouts\{IPDFLayout, IPdfWriter};
 use yii\helpers\Html;
@@ -156,21 +155,6 @@ class Choice extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return '@TODO'; // @TODO
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        $content->textMain .= Exporter::encodePlainString($this->section->getData());
-        $content->textMain .= "\\newline\n";
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        if ($isRight) {
-            $content->textRight .= '[TEST DATA]'; // @TODO
-        } else {
-            $content->textMain .= '[TEST DATA]'; // @TODO
-        }
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

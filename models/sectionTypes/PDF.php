@@ -3,7 +3,7 @@
 namespace app\models\sectionTypes;
 
 use app\models\exceptions\Internal;
-use app\components\{latex\Content as LatexContent, html2pdf\Content as HtmlToPdfContent, Tools, UrlHelper};
+use app\components\{html2pdf\Content as HtmlToPdfContent, Tools, UrlHelper};
 use app\models\db\{Consultation, ConsultationSettingsMotionSection, MotionSection};
 use app\models\exceptions\FormError;
 use app\models\settings\AntragsgruenApp;
@@ -374,26 +374,6 @@ class PDF extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return '[PDF]';
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        if ($this->isEmpty()) {
-            return;
-        }
-
-        $filenameBase                         = uniqid('motion-pdf-attachment') . '.pdf';
-        if ($this->section->getSettings()->type === ISectionType::TYPE_PDF_ATTACHMENT) {
-            $content->attachedPdfs[$filenameBase] = $this->section->getData();
-        }
-        if ($this->section->getSettings()->type === ISectionType::TYPE_PDF_ALTERNATIVE) {
-            $content->replacingPdf = $this->section->getData();
-        }
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        // @TODO
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

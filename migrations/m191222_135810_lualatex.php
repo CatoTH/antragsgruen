@@ -12,18 +12,8 @@ class m191222_135810_lualatex extends Migration
      */
     public function safeUp()
     {
-        $templates = \app\models\db\TexTemplate::find()->all();
-        foreach ($templates as $template) {
-            /** @var \app\models\db\TexTemplate $template */
-            if (strpos($template->texLayout, '\usepackage{pdfpages}') === false) {
-                $template->texLayout = str_replace(
-                    '\usepackage{graphicx}',
-                    '\usepackage{graphicx}' . "\n" . '\usepackage{pdfpages}',
-                    $template->texLayout
-                );
-                $template->save();
-            }
-        }
+        // Used to adapt the LaTeX templates. LaTeX-based PDF rendering has been removed since,
+        // and the templates are dropped by m261224_120000_remove_latex.
         return true;
     }
 

@@ -2,7 +2,6 @@
 
 namespace app\models\sectionTypes;
 
-use app\components\latex\Content as LatexContent;
 use app\components\html2pdf\Content as HtmlToPdfContent;
 use app\models\settings\MotionSection;
 use app\models\db\{AmendmentSection, Consultation, ConsultationSettingsMotionSection, IMotionSection, Motion};
@@ -262,10 +261,6 @@ abstract class ISectionType
     abstract public function printMotionToPDF(IPDFLayout $pdfLayout, IPdfWriter $pdf): void;
 
     abstract public function printAmendmentToPDF(IPDFLayout $pdfLayout, IPdfWriter $pdf): void;
-
-    abstract public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void;
-
-    abstract public function printAmendmentTeX(bool $isRight, LatexContent $content): void;
 
     abstract public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void;
 

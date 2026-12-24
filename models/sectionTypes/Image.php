@@ -2,7 +2,7 @@
 
 namespace app\models\sectionTypes;
 
-use app\components\{latex\Content as LatexContent, html2pdf\Content as HtmlToPdfContent, Tools, UrlHelper, HTMLTools};
+use app\components\{html2pdf\Content as HtmlToPdfContent, Tools, UrlHelper, HTMLTools};
 use app\models\db\{AmendmentSection, Consultation, ConsultationSettingsMotionSection, MotionSection};
 use app\models\exceptions\{FormError, Internal};
 use app\models\settings\AntragsgruenApp;
@@ -168,19 +168,6 @@ class Image extends ISectionType
         $pngFilename = $app->getTmpDir() . uniqid('pdf-') . '.png';
         exec($app->imageMagickPath . ' -density 150 ' . escapeshellarg($pdfFilename . '[0]') . ' ' . escapeshellarg($pngFilename));
         return $pngFilename;
-    }
-
-    private function convertGifToPngData(string $gifData): string
-    {
-        $app = AntragsgruenApp::getInstance();
-        $gifFilename = $app->getTmpDir() . uniqid('pdf-') . '.gif';
-        $pngFilename = $app->getTmpDir() . uniqid('pdf-') . '.png';
-        file_put_contents($gifFilename, $gifData);
-        exec($app->imageMagickPath . ' ' . escapeshellarg($gifFilename . '[0]') . ' ' . escapeshellarg($pngFilename));
-        $data = (string)file_get_contents($pngFilename);
-        unlink($pngFilename);
-        unlink($gifFilename);
-        return $data;
     }
 
     /**
@@ -355,55 +342,6 @@ class Image extends ISectionType
     public function getAmendmentPlainText(): string
     {
         return ($this->isEmpty() ? '' : '[IMAGE]');
-    }
-
-    public function printMotionTeX(bool $isRight, LatexContent $content, Consultation $consultation): void
-    {
-        if ($this->isEmpty()) {
-            return;
-        }
-
-        $params   = AntragsgruenApp::getInstance();
-        $metadata = json_decode($this->section->metadata, true);
-
-        $extraSettings = $this->section->getSettings()->getSettingsObj();
-        $maxHeight     = ($extraSettings->imgMaxHeight > 0 ? $extraSettings->imgMaxHeight : null);
-
-        $fileExt = static::getFileExtensionFromMimeType($metadata['mime']);
-        if ($isRight) {
-            $imageData = $this->resizeIfMassivelyTooBig(500, 1000, $fileExt);
-        } else {
-            $imageData = $this->resizeIfMassivelyTooBig(1500, 3000, $fileExt);
-        }
-
-        if ($fileExt === 'gif') {
-            $imageData = $this->convertGifToPngData($imageData);
-            $fileExt = 'png';
-        }
-        $filenameBase = uniqid('motion-pdf-image') . '.' . $fileExt;
-
-        if ($isRight) {
-            $maxWidth           = ($extraSettings->imgMaxWidth > 0 ? $extraSettings->imgMaxWidth : 4.9);
-            $maxStr             = ($maxHeight ? 'max width=' . $maxWidth . 'cm,max height=' . $maxHeight . 'cm' : 'width=' . $maxWidth . 'cm');
-            $content->textRight .= '\includegraphics[' . $maxStr . ']{' . $params->getTmpDir() . $filenameBase . '}' . "\n";
-            $content->textRight .= '\newline' . "\n" . '\newline' . "\n";
-        } else {
-            $maxWidth          = ($extraSettings->imgMaxWidth > 0 ? $extraSettings->imgMaxWidth : 10);
-            $maxStr            = ($maxHeight ? 'max width=' . $maxWidth . 'cm,max height=' . $maxHeight . 'cm' : 'width=' . $maxWidth . 'cm');
-            $content->textMain .= '\includegraphics[' . $maxStr . ']{' . $params->getTmpDir() . $filenameBase . '}' . "\n";
-            $content->textMain .= '\newline' . "\n" . '\newline' . "\n";
-        }
-
-        $content->imageData[$filenameBase] = $imageData;
-    }
-
-    public function printAmendmentTeX(bool $isRight, LatexContent $content): void
-    {
-        if ($isRight) {
-            $content->textRight .= ($this->isEmpty() ? '' : '[IMAGE]');
-        } else {
-            $content->textMain .= ($this->isEmpty() ? '' : '[IMAGE]');
-        }
     }
 
     public function printMotionHtml2Pdf(bool $isRight, HtmlToPdfContent $content, Consultation $consultation): void

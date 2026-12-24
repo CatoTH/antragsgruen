@@ -69,8 +69,6 @@ class AdminController extends Controller
      */
     public function actionBuildConsultationCaches(string $subdomain, string $consultation): void
     {
-        $params = AntragsgruenApp::getInstance();
-
         $con = $this->getConsultationFromParams($subdomain, $consultation);
         if (!$con) {
             return;
@@ -80,25 +78,13 @@ class AdminController extends Controller
             echo '- Motion ' . $motion->id . "\n";
             $motion->getNumberOfCountableLines();
             $motion->getFirstLineNumber();
-            if ($params->xelatexPath || $params->lualatexPath) {
-                \app\views\motion\LayoutHelper::createPdfLatex($motion);
-            }
             foreach ($motion->amendments as $amendment) {
                 if ($amendment->status === Amendment::STATUS_DELETED) {
                     continue;
                 }
                 echo '  - Amendment ' . $amendment->id . "\n";
                 $amendment->getFirstDiffLine();
-                if ($params->xelatexPath || $params->lualatexPath) {
-                    \app\views\amendment\LayoutHelper::createPdfLatex($amendment);
-                }
             }
-        }
-        if ($params->xelatexPath || $params->lualatexPath) {
-            $this->stdout(
-                'Please remember to ensure the runtime/cache-directory and all files are still writable ' .
-                'by the web process if the current process is being run with a different user.' . "\n"
-            );
         }
     }
 
@@ -108,33 +94,19 @@ class AdminController extends Controller
      */
     public function actionBuildMotionCache(string $motionSlug): void
     {
-        $params = AntragsgruenApp::getInstance();
-
         $motions = Motion::findAll(['slug' => $motionSlug]);
         echo 'Found ' . count($motions) . ' motion(s)' . "\n";
         foreach ($motions as $motion) {
             echo '- Motion ' . $motion->id . "\n";
             $motion->getNumberOfCountableLines();
             $motion->getFirstLineNumber();
-            if ($params->xelatexPath || $params->lualatexPath) {
-                \app\views\motion\LayoutHelper::createPdfLatex($motion);
-            }
             foreach ($motion->amendments as $amendment) {
                 if ($amendment->status === Amendment::STATUS_DELETED) {
                     continue;
                 }
                 echo '  - Amendment ' . $amendment->id . "\n";
                 $amendment->getFirstDiffLine();
-                if ($params->xelatexPath || $params->lualatexPath) {
-                    \app\views\amendment\LayoutHelper::createPdfLatex($amendment);
-                }
             }
-        }
-        if ($params->xelatexPath || $params->lualatexPath) {
-            $this->stdout(
-                'Please remember to ensure the runtime/cache-directory and all files are still writable ' .
-                'by the web process if the current process is being run with a different user.' . "\n"
-            );
         }
     }
 

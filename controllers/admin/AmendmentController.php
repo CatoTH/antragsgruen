@@ -95,8 +95,6 @@ class AmendmentController extends AdminBase
                 $selectedPdfLayout = IPDFLayout::getPdfLayoutForMotionType($amendment->getMyMotionType());
                 if ($selectedPdfLayout->isHtmlToPdfLayout()) {
                     $file = AmendmentLayoutHelper::createPdfFromHtml($amendment);
-                } elseif ($selectedPdfLayout->latexId !== null) {
-                    $file = AmendmentLayoutHelper::createPdfLatex($amendment);
                 } else {
                     $file = AmendmentLayoutHelper::createPdfTcpdf($amendment);
                 }

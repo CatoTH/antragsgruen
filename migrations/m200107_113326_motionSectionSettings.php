@@ -11,18 +11,8 @@ class m200107_113326_motionSectionSettings extends Migration
     {
         $this->addColumn('consultationSettingsMotionSection', 'settings', 'TEXT DEFAULT NULL');
 
-        $templates = \app\models\db\TexTemplate::find()->all();
-        foreach ($templates as $template) {
-            /** @var \app\models\db\TexTemplate $template */
-            if (strpos($template->texLayout, 'adjustbox') === false) {
-                $template->texLayout = str_replace(
-                    '\usepackage{pdfpages}',
-                    '\usepackage{pdfpages}' . "\n" . '\usepackage[export]{adjustbox}',
-                    $template->texLayout
-                );
-                $template->save();
-            }
-        }
+        // The LaTeX templates used to be adapted here as well. LaTeX-based PDF rendering has been removed since,
+        // and the templates are dropped by m261224_120000_remove_latex.
     }
 
     /**
