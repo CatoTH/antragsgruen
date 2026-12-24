@@ -5,7 +5,22 @@
 use app\components\StaticResourceTools;
 use yii\helpers\Html;
 
+/**
+ * @var \yii\web\View $this
+ */
+
+/** @var \app\controllers\Base $controller */
+$controller = $this->context;
+
 $pdfjsPath = StaticResourceTools::getResolvedResourceBase() . 'js/pdfjs-viewer/';
+
+// The viewer UI uses the language of the site. Languages without a PDF.js translation are mapped to a close one.
+// (PDF.js itself maps short codes like "en" or "sv" to its locales, and falls back to English for unknown ones.)
+$pdfjsLanguageMapping = [
+    'me' => 'bs', // Montenegrin => Bosnian (Latin script; PDF.js' Serbian translation uses Cyrillic)
+];
+$pdfjsLanguage = $controller->layoutParams->getHTMLLanguageCode();
+$pdfjsLanguage = $pdfjsLanguageMapping[$pdfjsLanguage] ?? $pdfjsLanguage;
 
 // If static resources are served from a CDN, its origin needs to be allowed in addition to 'self'
 $csp = 'default-src \'none\'; script-src \'self\' \'wasm-unsafe-eval\'; worker-src \'self\' blob:; style-src \'self\'; img-src \'self\' blob: data:; media-src blob:; font-src \'self\' data:; connect-src * blob: data:; base-uri \'none\'; form-action \'none\';';
@@ -37,7 +52,7 @@ Adobe CMap resources are covered by their own copyright but the same license:
 
 See https://github.com/adobe-type-tools/cmap-resources
 -->
-<html dir="ltr" mozdisallowselectionprint>
+<html dir="ltr" lang="<?= Html::encode($pdfjsLanguage) ?>" mozdisallowselectionprint>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />

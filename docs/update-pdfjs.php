@@ -93,6 +93,8 @@ function createEmbedView(string $viewerHtml, string $version): string
         '<link rel="stylesheet" href="<?= Html::encode($pdfjsPath) ?>web/viewer.css" />' . "\n" .
         '    <link rel="stylesheet" href="<?= Html::encode($pdfjsPath) ?>antragsgruen.css" />'
     );
+    // The UI language of the site, read by antragsgruen.js (instead of the browser language)
+    $html = replaceOnce($html, '<html dir="ltr" mozdisallowselectionprint>', '<html dir="ltr" lang="<?= Html::encode($pdfjsLanguage) ?>" mozdisallowselectionprint>');
     // antragsgruen.js imports viewer.js and sets the viewer options right after it is evaluated
     $html = replaceOnce($html, '<script src="viewer.mjs" type="module"></script>', '<script src="<?= Html::encode($pdfjsPath) ?>antragsgruen.js" type="module"></script>');
 
@@ -108,7 +110,22 @@ function createEmbedView(string $viewerHtml, string $version): string
 use app\components\StaticResourceTools;
 use yii\helpers\Html;
 
+/**
+ * @var \yii\web\View $this
+ */
+
+/** @var \app\controllers\Base $controller */
+$controller = $this->context;
+
 $pdfjsPath = StaticResourceTools::getResolvedResourceBase() . 'js/pdfjs-viewer/';
+
+// The viewer UI uses the language of the site. Languages without a PDF.js translation are mapped to a close one.
+// (PDF.js itself maps short codes like "en" or "sv" to its locales, and falls back to English for unknown ones.)
+$pdfjsLanguageMapping = [
+    'me' => 'bs', // Montenegrin => Bosnian (Latin script; PDF.js' Serbian translation uses Cyrillic)
+];
+$pdfjsLanguage = $controller->layoutParams->getHTMLLanguageCode();
+$pdfjsLanguage = $pdfjsLanguageMapping[$pdfjsLanguage] ?? $pdfjsLanguage;
 
 // If static resources are served from a CDN, its origin needs to be allowed in addition to 'self'
 $csp = %CSP%;

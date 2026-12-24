@@ -18,6 +18,8 @@ const url = (path) => new URL(path, base).href;
 PDFViewerApplicationOptions.setAll({
     disablePreferences: true,
     annotationEditorMode: -1, // AnnotationEditorType.DISABLE: no editing (highlight, text, ink, images, signatures)
+    // Use the site language (set as <html lang> by pdf_embed.php), not the browser language
+    localeProperties: { lang: document.documentElement.lang || navigator.language },
     workerSrc: url("build/pdf.worker.js"),
     sandboxBundleSrc: url("build/pdf.sandbox.js"),
     rendererSrc: url("build/pdf.renderer.js"),
