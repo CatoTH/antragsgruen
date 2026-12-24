@@ -49,20 +49,32 @@
     "symfony/translation-contracts": "^3.0",
     "tecnickcom/tcpdf": "^7.0.2",
     "tijsverkoyen/css-to-inline-styles": "^2.3",
-    "yiisoft/yii2": "~2.0.56",
-    "yiisoft/yii2-authclient": "^2.2.14",
-    "yiisoft/yii2-redis": "^2.0"
+    "yiisoft/yii2": "22.0.x-dev@dev",
+    "yiisoft/yii2-redis": "22.x-dev@dev"
   },
   "require-dev": {
     "codeception/codeception": "^5.2",
     "codeception/module-asserts": "^3.0.0",
     "codeception/module-phpbrowser": "^4.0.0",
     "codeception/module-webdriver": "^4.0.2",
-    "codeception/module-yii2": "^1.1.8",
+    "codeception/module-yii2": "^2.0.5",
     "phpstan/phpstan": "^2.1.33",
     "phpstan/phpstan-deprecation-rules": "^2.0.3",
     "squizlabs/php_codesniffer": "^4.0.1",
-    "yiisoft/yii2-debug": "^2.1.23"
+    "yiisoft/yii2-debug": "22.x-dev@dev"
+  },
+  "autoload": {
+    "psr-0": {
+      "setasign\\FpdiPdfParser": "components/fpdi/src/"
+    },
+    "psr-4": {
+      "app\\commands\\": "commands/",
+      "app\\components\\": "components/",
+      "app\\controllers\\": "controllers/",
+      "app\\models\\": "models/",
+      "app\\plugins\\": "plugins/",
+      "app\\views\\": "views/"
+    }
   },
   "autoload-dev": {
     "psr-4": {
@@ -106,10 +118,6 @@
   "scripts": {
   },
   "repositories": [
-    {
-      "type": "composer",
-      "url": "https://asset-packagist.org"
-    },
     {
       "type": "vcs",
       "url": "https://github.com/CatoTH/php-simple-captcha.git"

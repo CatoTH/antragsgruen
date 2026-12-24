@@ -466,6 +466,8 @@ class User extends ActiveRecord implements IdentityInterface
             $secretKey = \Yii::$app->getSecurity()->generateRandomString(32);
             $this->secretKey = $secretKey;
             $this->save();
+
+            return $secretKey;
         }
         return $secretKey;
     }
