@@ -8,9 +8,6 @@ use app\models\settings\AntragsgruenApp;
 $baseDir    = __DIR__.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR;
 $baseConfig = $baseDir . 'config' . DIRECTORY_SEPARATOR;
 
-require_once($baseDir . 'models' . DIRECTORY_SEPARATOR . 'settings' . DIRECTORY_SEPARATOR . 'JsonConfigTrait.php');
-require_once($baseDir . 'models' . DIRECTORY_SEPARATOR . 'settings' . DIRECTORY_SEPARATOR . 'AntragsgruenApp.php');
-
 $requestUri = $_SERVER['REQUEST_URI'] ?? '';
 if (str_starts_with($requestUri ?? '', '/std/yfj-test')) {
     $config = file_get_contents($baseConfig . DIRECTORY_SEPARATOR . 'config_tests_yfj.json');
