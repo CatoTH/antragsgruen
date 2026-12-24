@@ -1,6 +1,6 @@
 ## Image with libraries necessary for actual deployment
 
-FROM php:8.6-fpm AS production
+FROM php:8.6.1-fpm@sha256:ba5d9b9516dc9b342db27de11935ba71353f1246ee9fc764a9e5eaab7c1729d9 AS production
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

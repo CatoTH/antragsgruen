@@ -14,7 +14,6 @@ concurrency:
   cancel-in-progress: true
 env:
   php: "
-  {php: '8.2', experimental: false},
   {php: '8.3', experimental: false},
   {php: '8.4', experimental: false},
   {php: '8.5', experimental: false},
@@ -51,6 +50,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ needs.set-environment.outputs.php-ext }}
+        env:
+          update: true
       - name: Get composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
@@ -106,6 +107,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ needs.set-environment.outputs.php-ext }}
+        env:
+          update: true
       - name: Get composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
