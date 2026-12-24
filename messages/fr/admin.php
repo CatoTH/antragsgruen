@@ -686,6 +686,8 @@ Comme <strong>aucun envoi d\'email n\'est configuré</strong>, tu dois saisir to
     'motion_type_templ_progress' => 'Rapports d\'avancement',
     'motion_type_templ_progressh' => 'Texte de résolution accompagné d\'un champ de texte simple et modifiable pour décrire l\'avancement. <a href="https://motion.tools/help/progress-reports" target="_blank"><span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span> Plus d\'informations</a>',
     'motion_type_create_sidebar' => 'Appel à créer sous forme de gros bouton coloré',
+    'motion_type_hidden_from_home' => 'Masquer de la liste des motions de la page d\'accueil',
+    'motion_type_hidden_from_home_h' => 'Les motions de ce type ne sont listées ni sur la page d\'accueil, ni dans les listes de toutes les motions, des résolutions et des motions par mot-clé. Elles restent accessibles via leur lien direct, la recherche, les flux et les exports.',
     'motion_type_export_pp' => 'Inclure la procédure proposée dans les PDF et exports',
     'motion_type_title_intro' => 'Préfixe du titre',
     'motion_type_supp_female_min' => 'Min. de soutiens (femmes)',

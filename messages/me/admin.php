@@ -568,6 +568,8 @@ Budući da <strong>nije konfigurirana dostava e-pošte</strong>, ovdje je potreb
     'motion_type_plural_pl' => 'Predlozi', // Original: Motions
     'motion_type_create_title' => 'Poziv za stvaranje', // Original: Call to create
     'motion_type_create_sidebar' => 'Poziv za stvaranje velikog dugmeta u boji', // Original: Call to create as big, colored button
+    'motion_type_hidden_from_home' => 'Sakrij sa liste predloga na početnoj stranici',
+    'motion_type_hidden_from_home_h' => 'Predlozi ovog tipa se ne prikazuju na početnoj stranici, niti na listama svih predloga, odluka i predloga po oznaci. I dalje su dostupni putem direktnog linka, pretrage, fidova i izvoza.',
     'motion_type_create_placeh' => 'Stvaranje predloga', // Original: Create a motion
     'motion_type_pdf_layout' => 'PDF izgled', // Original: PDF layout
     'motion_type_export_pp' => 'Uključivanje predloženog postupka u PDF-ove i Eksport', // Original: Include proposed procedure in PDFs and exports

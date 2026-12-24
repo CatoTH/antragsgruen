@@ -16,7 +16,8 @@
         "allow_amendments_to_amendments": false,
         "merging_deadlines": [],
         "screening_amendments": false,
-        "screening_motions": false
+        "screening_motions": false,
+        "hidden_from_homepage": false
       },
       "policies": {
         "motions": {

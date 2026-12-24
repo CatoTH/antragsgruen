@@ -17,6 +17,7 @@ class MotionTypeSettingsUpdateRequest
         public bool $screeningMotions,
         public bool $screeningAmendments,
         public bool $showProposalsInExports,
+        public bool $hiddenFromHomepage,
     ) {
     }
 }

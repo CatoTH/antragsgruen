@@ -407,6 +407,7 @@ class ConsultationMotionType extends ActiveRecord implements IHasPolicies
             $settings->screeningMotions             = $dto->settings->screeningMotions;
             $settings->screeningAmendments          = $dto->settings->screeningAmendments;
             $settings->showProposalsInExports       = $dto->settings->showProposalsInExports;
+            $settings->hiddenFromHomepage           = $dto->settings->hiddenFromHomepage;
             $this->setSettingsObj($settings);
         }
 

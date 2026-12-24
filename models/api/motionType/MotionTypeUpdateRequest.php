@@ -124,6 +124,7 @@ class MotionTypeUpdateRequest
                 screeningMotions: isset($input['screeningMotions']),
                 screeningAmendments: isset($input['screeningAmendments']),
                 showProposalsInExports: isset($input['showProposalsInExports']),
+                hiddenFromHomepage: isset($input['hiddenFromHomepage']),
             ),
             policies: new MotionTypePoliciesUpdateRequest(
                 motions: MotionTypePolicyUpdateRequest::fromPostData($input['policyMotions'] ?? []),

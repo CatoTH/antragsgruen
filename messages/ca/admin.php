@@ -554,6 +554,8 @@ Com que no hi ha <strong>entrega de correus electrònics configurada</strong>, �
     'motion_type_plural_pl'       => 'Resolucions',
     'motion_type_create_title'    => 'Crida a crear',
     'motion_type_create_sidebar'  => 'Crida a crear com un botó gran i de color',
+    'motion_type_hidden_from_home' => 'Amaga de la llista de mocions de la pàgina d\'inici',
+    'motion_type_hidden_from_home_h' => 'Les mocions d\'aquest tipus no es mostren a la pàgina d\'inici ni a les llistes de totes les mocions, resolucions i mocions per etiqueta. Continuen sent accessibles a través de l\'enllaç directe, la cerca, els canals i les exportacions.',
     'motion_type_create_placeh'   => 'Crear una resolució',
     'motion_type_pdf_layout'      => 'Disseny de PDF',
     'motion_type_export_pp'       => 'Incloure procediment proposat en PDFs i exportacions',

@@ -82,7 +82,7 @@ if ($contentAdmin && in_array($consultation->getSettings()->startLayoutType, [Co
 echo $cache->getCached(function () use ($consultation, $layout, $contentAdmin) {
     $output = '';
     $resolutionMode = $consultation->getSettings()->startLayoutResolutions;
-    list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions($consultation->motions);
+    list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions(MotionSorter::filterHiddenFromHomepage($consultation->motions));
     if (count($resolutions) > 0 && $resolutionMode === ConsultationSettings::START_LAYOUT_RESOLUTIONS_ABOVE) {
         $output .= $this->render('_index_resolutions', ['consultation' => $consultation, 'resolutions' => $resolutions]);
     }

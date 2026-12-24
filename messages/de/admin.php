@@ -605,6 +605,8 @@ Da <strong>kein E-Mail-Versand</strong> eingerichtet ist, musst du die <strong>P
     'motion_type_plural_pl'       => 'Anträge',
     'motion_type_create_title'    => 'Aufruf zum Anlegen',
     'motion_type_create_sidebar'  => 'Aufruf als großer, farbiger Button',
+    'motion_type_hidden_from_home' => 'Nicht in der Antragsliste der Startseite anzeigen',
+    'motion_type_hidden_from_home_h' => 'Anträge dieses Typs werden weder auf der Startseite noch in den Listen aller Anträge, Beschlüsse und Anträge nach Schlagwort aufgeführt. Über den direkten Link, die Suche, Feeds und Exporte sind sie weiterhin erreichbar.',
     'motion_type_create_placeh'   => 'Antrag anlegen',
     'motion_type_pdf_layout'      => 'PDF-Layout',
     'motion_type_export_pp'       => 'Verfahrensvorschlag im PDF und Exports anzeigen',

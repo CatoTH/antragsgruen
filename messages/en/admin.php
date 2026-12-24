@@ -779,6 +779,8 @@ As there is <strong>no e-mail-delivery configured</strong>, it is necessary that
     'motion_type_plural_pl'       => 'Motions',
     'motion_type_create_title'    => 'Call to create',
     'motion_type_create_sidebar'  => 'Call to create as big, colored button',
+    'motion_type_hidden_from_home' => 'Hide from the motion list on the home page',
+    'motion_type_hidden_from_home_h' => 'Motions of this type are not listed on the home page, nor in the lists of all motions, resolutions and motions by tag. They can still be reached via their direct link, search, feeds and exports.',
     'motion_type_create_placeh'   => 'Create a motion',
     'motion_type_pdf_layout'      => 'PDF layout',
     'motion_type_export_pp'       => 'Include proposed procedure in PDFs and exports',
