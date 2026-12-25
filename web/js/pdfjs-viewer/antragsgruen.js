@@ -20,8 +20,10 @@ PDFViewerApplicationOptions.setAll({
     annotationEditorMode: -1, // AnnotationEditorType.DISABLE: no editing (highlight, text, ink, images, signatures)
     // Use the site language (set as <html lang> by pdf_embed.php), not the browser language
     localeProperties: { lang: document.documentElement.lang || navigator.language },
+    // No JavaScript embedded in PDFs (form calculations etc.): less attack surface; docs/update-pdfjs.php
+    // therefore also skips the scripting sandbox (build/pdf.sandbox.js, web/wasm/quickjs-eval.*).
+    enableScripting: false,
     workerSrc: url("build/pdf.worker.js"),
-    sandboxBundleSrc: url("build/pdf.sandbox.js"),
     rendererSrc: url("build/pdf.renderer.js"),
     cMapUrl: url("web/cmaps/"),
     iccUrl: url("web/iccs/"),
