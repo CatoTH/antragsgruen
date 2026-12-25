@@ -3146,6 +3146,7 @@ components:
         - screening_amendments
         - merging_deadlines
         - amendments_to_amendments_deadlines
+        - hidden_from_homepage
       properties:
         amendments_only:
           type: boolean
@@ -3186,6 +3187,12 @@ components:
             deadline applies instead.
           items:
             $ref: '#/components/schemas/MotionTypeDeadlineEntry'
+        hidden_from_homepage:
+          type: boolean
+          description: >
+            If true, motions of this type are not shown in the motion listings of the home page and the pages
+            derived from it (all motions, resolutions, motions by tag). They remain accessible otherwise.
+          example: false
 
     MotionTypePolicies:
       x-php-namespace: motionType
@@ -3478,6 +3485,7 @@ components:
         - screening_motions
         - screening_amendments
         - show_proposals_in_exports
+        - hidden_from_homepage
       properties:
         pdf_introduction:
           type: string
@@ -3518,6 +3526,12 @@ components:
         show_proposals_in_exports:
           type: boolean
           description: Whether the proposed procedure is included in PDF/document exports
+          example: false
+        hidden_from_homepage:
+          type: boolean
+          description: >
+            If true, motions of this type are not shown in the motion listings of the home page and the pages
+            derived from it (all motions, resolutions, motions by tag)
           example: false
 
     MotionTypePoliciesUpdateRequest:

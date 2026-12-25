@@ -53,6 +53,7 @@ if ($longVersion) {
         } else {
             $itemImotions = $agendaItem->getMyIMotions(IMotionStatusFilter::onlyUserVisible($consultation, true)->noResolutions());
         }
+        $itemImotions = MotionSorter::filterHiddenFromHomepage($itemImotions);
 
         $hasSpeechQueues = count($agendaItem->speechQueues) > 0;
         $hasIMotionQueues = count($itemImotions) > 0;

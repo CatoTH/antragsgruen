@@ -381,7 +381,7 @@ class LayoutHelper
         $shownMotions = new IMotionList();
         if ($showMotions) {
             $imotions = [];
-            foreach ($agendaItem->getIMotionsFromConsultation() as $imotion) {
+            foreach (MotionSorter::filterHiddenFromHomepage($agendaItem->getIMotionsFromConsultation()) as $imotion) {
                 if (($isResolutionList && $imotion->isResolution()) || (!$isResolutionList && !$imotion->isResolution())) {
                     $imotions[] = $imotion;
                 }

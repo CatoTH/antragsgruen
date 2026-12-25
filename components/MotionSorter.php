@@ -108,6 +108,23 @@ class MotionSorter
         return $prefixes;
     }
 
+    /**
+     * Removes motions and amendments whose motion type is hidden from the home page (MotionType::$hiddenFromHomepage).
+     * To be applied to the motion listings of the home page and the pages derived from it
+     * (all motions, resolutions, motions by tag) - and only there.
+     *
+     * @template T of IMotion
+     * @param T[] $imotions
+     * @return T[]
+     */
+    public static function filterHiddenFromHomepage(array $imotions): array
+    {
+        return array_values(array_filter(
+            $imotions,
+            fn(IMotion $imotion): bool => !$imotion->getMyMotionType()->getSettingsObj()->hiddenFromHomepage
+        ));
+    }
+
     public static function imotionIsVisibleOnHomePage(IMotion $imotion, array $invisibleStatuses): bool
     {
         if (in_array($imotion->status, $invisibleStatuses)) {

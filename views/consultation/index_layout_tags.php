@@ -27,7 +27,7 @@ if ($consultation->getSettings()->homepageByTag && !isset($selectedTag)) {
 
     $list = '';
     foreach ($consultation->getSortedTags(ConsultationSettingsTag::TYPE_PUBLIC_TOPIC) as $tag) {
-        list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions($consultation->getMotionsOfTag($tag));
+        list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions(MotionSorter::filterHiddenFromHomepage($consultation->getMotionsOfTag($tag)));
         if ($isResolutionList) {
             $toShowImotions = $resolutions;
         } else {

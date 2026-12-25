@@ -44,7 +44,7 @@ echo $cache->getCached(function () use ($consultation, $layout, $tag, $isResolut
     $output .= '<select class="stdDropdown">';
 
     foreach ($consultation->getSortedTags(ConsultationSettingsTag::TYPE_PUBLIC_TOPIC) as $selectTag) {
-        list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions($consultation->getMotionsOfTag($selectTag));
+        list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions(MotionSorter::filterHiddenFromHomepage($consultation->getMotionsOfTag($selectTag)));
         $toShowImotions = ($isResolutionList ? $resolutions : $imotions);
         $toShowImotions = array_values(array_filter($toShowImotions, function (IMotion $imotion) use ($invisibleStatuses): bool {
             return MotionSorter::imotionIsVisibleOnHomePage($imotion, $invisibleStatuses);
@@ -68,7 +68,7 @@ echo $cache->getCached(function () use ($consultation, $layout, $tag, $isResolut
     $output .= '</select>';
     $output .= '</div></div>';
 
-    list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions($consultation->getMotionsOfTag($tag));
+    list($imotions, $resolutions) = MotionSorter::getIMotionsAndResolutions(MotionSorter::filterHiddenFromHomepage($consultation->getMotionsOfTag($tag)));
 
     if (count($consultation->motionTypes) > 0 && $consultation->getSettings()->getStartLayoutView()) {
         $toShowImotions = ($isResolutionList ? $resolutions : $imotions);

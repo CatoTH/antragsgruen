@@ -21,6 +21,12 @@ class MotionType implements \JsonSerializable
     public bool $showProposalsInExports = false;
 
     /**
+     * Motions of this type are not shown in the motion listings of the home page and the pages derived from it
+     * (all motions, resolutions, motions by tag). They remain accessible through all other ways.
+     */
+    public bool $hiddenFromHomepage = false;
+
+    /**
      * Per-language overrides for ConsultationMotionType::$titleSingular/$titlePlural/$createTitle,
      * for sites with more than one supported language (see LanguageTools). The consultation's
      * primary language is never a key here - it is always represented by the DB columns themselves.

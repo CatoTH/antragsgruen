@@ -67,6 +67,13 @@ use yii\helpers\Html;
                 $motionType->sidebarCreateButton,
                 'typeCreateSidebar'
             );
+            echo HTMLTools::labeledCheckbox(
+                'type[hiddenFromHomepage]',
+                Yii::t('admin', 'motion_type_hidden_from_home'),
+                $motionType->getSettingsObj()->hiddenFromHomepage,
+                'typeHiddenFromHomepage',
+                Yii::t('admin', 'motion_type_hidden_from_home_h')
+            );
             ?>
         </div>
     </div>

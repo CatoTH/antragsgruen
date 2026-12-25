@@ -20,6 +20,7 @@ class MotionTypeSettings
         public array $mergingDeadlines,
         /** @var MotionTypeDeadlineEntry[] */
         public array $amendmentsToAmendmentsDeadlines,
+        public bool $hiddenFromHomepage,
     ) {
     }
 
@@ -37,6 +38,7 @@ class MotionTypeSettings
             allowAmendmentsToAmendments: $settings->allowAmendmentsToAmendments,
             mergingDeadlines: MotionTypeDeadlineEntry::fromDeadlineType($motionType, ConsultationMotionType::DEADLINE_MERGING),
             amendmentsToAmendmentsDeadlines: MotionTypeDeadlineEntry::fromDeadlineType($motionType, ConsultationMotionType::DEADLINE_AMENDMENTS_TO_AMENDMENTS),
+            hiddenFromHomepage: $settings->hiddenFromHomepage,
         );
     }
 }
