@@ -12,7 +12,7 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="<?= htmlentities($resourceBase, ENT_COMPAT, 'UTF-8') ?>css/layout-classic.css">
     <link rel="stylesheet" href="<?= htmlentities($resourceBase, ENT_COMPAT, 'UTF-8') ?>css/update.css">
-    <script src="<?= htmlentities($resourceBase, ENT_COMPAT, 'UTF-8') ?>js/jquery-4.0.0.min.js"></script>
+    <script src="<?= htmlentities($resourceBase, ENT_COMPAT, 'UTF-8') ?>js/jquery-4.1.0.min.js"></script>
 </head>
 <body>
 
