@@ -3,6 +3,7 @@
 ### Version 4.18.3 (2026-12-25)
 
 - This release is compatible with PHP 8.6.
+- Several underlying libraries were updated (Yii, jQuery, PDF.JS), including several security-related bugfixes.
 - Security: several possible XSS attacks are now prevented. Thanks for the report to: Ugur Celik (ucsurf; https://uc.surf/)
 
 ### Version 4.18.2 (2026-12-13)
@@ -15,7 +16,6 @@
 - Bugfix: The previous/next pagination links could sometimes show links to invisible motions.
 - Bugfix: prevent a race condition that could have allowed supporting multiple times on overloaded servers.
 - Bugfix: URLs with a trailing slash like "/site/" were not found. The application now normalizes them, redirecting to the canonical URL.
-
 
 ### Version 4.18.1 (2026-11-02)
 
