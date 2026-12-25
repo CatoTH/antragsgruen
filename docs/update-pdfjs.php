@@ -69,6 +69,11 @@ function isUpstreamFileNeeded(string $relativePath): bool
     if (str_ends_with($relativePath, '.map')) {
         return false;
     }
+    // JavaScript within PDFs is disabled (enableScripting: false in antragsgruen.js), so the scripting sandbox is not needed
+    if ($relativePath === 'build/pdf.sandbox.mjs' || str_starts_with($relativePath, 'web/wasm/quickjs-eval.')
+        || str_ends_with($relativePath, '_QUICKJS')) {
+        return false;
+    }
     // viewer.html is converted into pdf_embed.php instead; the debugger and the sample PDF are not needed
     return !in_array($relativePath, ['web/viewer.html', 'web/debugger.mjs', 'web/debugger.css', 'web/compressed.tracemonkey-pldi-09.pdf'], true);
 }
@@ -185,7 +190,7 @@ if ($zip->open($zipFile) !== true) {
     fail('Could not open ' . $zipFile);
 }
 foreach ([
-    'build/pdf.mjs', 'build/pdf.worker.mjs', 'build/pdf.sandbox.mjs', 'build/pdf.renderer.mjs',
+    'build/pdf.mjs', 'build/pdf.worker.mjs', 'build/pdf.renderer.mjs',
     'web/viewer.mjs', 'web/viewer.css', 'web/viewer.html', 'web/locale/locale.json',
 ] as $required) {
     if ($zip->locateName($required) === false) {
