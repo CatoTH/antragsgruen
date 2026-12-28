@@ -33,7 +33,7 @@ Installation
 
 #### Requirements:
 
-- A MySQL/MariaDB-database
+- A MySQL (>= 8.0) or MariaDB (>= 10.6) database
 - PHP >= 8.3. Recommended: 8.4+. Required packages for Debian / Ubuntu Linux:
 
 ```bash

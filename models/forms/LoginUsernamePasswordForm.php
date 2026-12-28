@@ -342,7 +342,7 @@ class LoginUsernamePasswordForm extends Model
         return User::findOne(['id' => $data['user_id']]);
     }
 
-    public function onPageView(string $controller, string $actionId): void
+    public function onPageView(string $controller, ?string $actionId): void
     {
         if ($controller === PagesController::class && in_array($actionId, [PagesController::VIEW_ID_FILES, PagesController::VIEW_ID_CSS])) {
             // Could be an implicit load of custom CSS or a logo

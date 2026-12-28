@@ -41,8 +41,6 @@ class AntragsgruenApp implements \JsonSerializable
     public ?string $mailDefaultReplyTo = null;
     /** @var int[] */
     public array $adminUserIds = [];
-    /** @var string[] */
-    public array $authClientCollection = [];
     public const DEFAULT_BLOCKED_SUBDOMAINS = ['www', 'rest', 'ftp', 'smtp', 'imap', 'admin', 'api', 'auth', 'login', 'system', 'mail'];
     /** @var string[] */
     public array $blockedSubdomains = self::DEFAULT_BLOCKED_SUBDOMAINS;
@@ -147,9 +145,6 @@ class AntragsgruenApp implements \JsonSerializable
      */
     private function applyEnvironmentConfig(): void
     {
-        // Load environment config loader
-        require_once(__DIR__ . '/EnvironmentConfigLoader.php');
-
         // Database configuration
         if ($this->dbConnection === null) {
             $dbConfig = EnvironmentConfigLoader::getDatabaseConfig();
@@ -292,8 +287,6 @@ class AntragsgruenApp implements \JsonSerializable
      */
     private function applyInstallerDefaults(): void
     {
-        require_once(__DIR__ . '/../../components/UrlHelper.php');
-
         $this->resourceBase = $_SERVER['SCRIPT_NAME'] ?? '/';
         $this->resourceBase = str_replace('index.php', '', $this->resourceBase);
 

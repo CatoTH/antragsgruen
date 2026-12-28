@@ -31,7 +31,6 @@ rm -R vendor/cebe/markdown/bin
 rm -R vendor/predis/predis/docker
 rm -R vendor/yiisoft/yii2/i18n/migrations
 rm -R vendor/yiisoft/yii2/log/migrations
-rm -R vendor/bower-asset
 rm -Rf vendor/s1syphos/php-simple-captcha/demo/
 rm -Rf vendor/s1syphos/php-simple-captcha/tests/
 rm -Rf vendor/tecnickcom/tc-lib-pdf/doc

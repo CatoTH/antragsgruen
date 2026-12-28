@@ -38,11 +38,9 @@ if (!defined('YII_ENV')) {
     }
 }
 
-$autoloader = require(__DIR__ . '/../vendor/autoload.php');
-$autoloader->add('setasign\FpdiPdfParser', __DIR__ . '/../components/fpdi/src/');
+require(__DIR__ . '/../vendor/autoload.php');
 
 require(__DIR__ . '/../vendor/yiisoft/yii2/Yii.php');
-require(__DIR__ . '/../components/yii/Application.php');
 
 try {
     if (YII_ENV === 'test') {

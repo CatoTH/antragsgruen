@@ -62,7 +62,7 @@ The A steps are independent of each other and can be done in any order, alongsid
 | B5 | Move web controllers one group at a time: Pages → Consultation → User → admin → Motion/Amendment | B2, B3, A4, A5 | large, but each controller is its own step |
 | B6 | Plugin API v2 (D3): `ModuleBase` no longer extends Yii, plugin controllers and routes move to Symfony, asset bundles become static manifests | B3; can run in parallel with B5 | medium |
 | B7 | Installer, updater and release packaging: cache warmup at build time, cache clear on update, writable `var/` | B1 | medium |
-| B8 | Remove the Yii web app, `yii2-debug` and `yii2-authclient` (only referenced in config) | B5, B6 | simple |
+| B8 | Remove the Yii web app and `yii2-debug` | B5, B6 | simple |
 
 ```
 A0 ──► B1 ──► B3 ──► B4 (REST)

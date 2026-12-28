@@ -3,15 +3,15 @@
 namespace app\plugins\motionslides\controllers;
 
 use app\controllers\Base;
-use app\models\exceptions\Access;
+use app\models\exceptions\{Access, NotFound};
 use app\models\settings\Privileges;
-use app\models\db\{ConsultationText, IMotion, User};
+use app\models\db\{Consultation, ConsultationText, IMotion, User};
 
 class PageController extends Base
 {
-    private function findIMotionByPrefix(string $prefix): ?IMotion
+    private function findIMotionByPrefix(Consultation $consultation, string $prefix): ?IMotion
     {
-        foreach ($this->consultation->motions as $motion) {
+        foreach ($consultation->motions as $motion) {
             if ($prefix === $motion->getFormattedTitlePrefix()) {
                 return $motion;
             }
@@ -27,8 +27,12 @@ class PageController extends Base
 
     public function actionFromImotions(string $pageSlug): void
     {
-        $page = ConsultationText::getPageData($this->site, $this->consultation, $pageSlug);
-        if (!User::havePrivilege($this->consultation, Privileges::PRIVILEGE_CONTENT_EDIT, null)) {
+        $consultation = $this->consultation;
+        if (!$consultation) {
+            throw new NotFound('Consultation not found');
+        }
+        $page = ConsultationText::getPageData($this->site, $consultation, $pageSlug);
+        if (!User::havePrivilege($consultation, Privileges::PRIVILEGE_CONTENT_EDIT, null)) {
             throw new Access('No permissions to edit this page');
         }
 
@@ -41,7 +45,7 @@ class PageController extends Base
                 $errors[] = 'Empty motion prefix given';
                 continue;
             }
-            $imotion = $this->findIMotionByPrefix($motionPrefix);
+            $imotion = $this->findIMotionByPrefix($consultation, $motionPrefix);
             if (!$imotion) {
                 $errors[] = 'Prefix not found: ' . $motionPrefix;
                 continue;
@@ -55,7 +59,7 @@ class PageController extends Base
         } elseif (count($imotions) > 0) {
             $this->getHttpSession()->setFlash('success', 'Success.');
 
-            $html = \Yii::$app->controller->renderPartial(
+            $html = $this->renderPartial(
                 '@app/plugins/motionslides/views/imotion-page', ['imotions' => $imotions]
             );
 
