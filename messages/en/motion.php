@@ -332,6 +332,12 @@ return [
         'text' => "Hi,<br><br>Your motion \"%TITLE%\" has the necessary number of supporters. You can officially submit it here now:<br><br><strong>%LINK%</strong><br><br>Please note that this step is mandatory to submit the motion.",
         'placeholders' => ['%TITLE%', '%LINK%', '%NAME_GIVEN%'],
     ],
+    'support_reached_auto_email_subject' => 'Your motion has enough supporters and has been submitted',
+    'support_reached_auto_email_body'    => [
+        'text' => 'Hi,<br><br>Your motion "%TITLE%" has the necessary number of supporters and has now been submitted automatically:<br><br><strong>%LINK%</strong>',
+        'placeholders' => ['%TITLE%', '%LINK%', '%NAME_GIVEN%'],
+    ],
+    'support_collection_auto_hint'       => 'The motion will be submitted automatically as soon as the required number of supporters is reached.',
     'support_finish_btn'                 => 'Officially submit the motion',
     'support_finish_err'                 => 'This is not (yet) possible.',
     'support_finish_done'                => 'The motion is now officially submitted',

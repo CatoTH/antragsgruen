@@ -911,6 +911,8 @@ As there is <strong>no e-mail-delivery configured</strong>, it is necessary that
     'motion_type_supp_after_pubh' => 'For this to work, "official support" needs to be activated above',
     'motion_type_nonpublicsupp_pub' => 'Allow non-public supporting',
     'motion_type_nonpublicsupp_pubh' => 'Supporters can optionally hide their name from users that do not have a user account / are not logged in.',
+    'motion_type_supp_auto_submit'  => 'Submit automatically once enough supporters are reached',
+    'motion_type_supp_auto_submith' => 'If this is not set, the initiator has to submit it manually after the minimum number of supporters has been reached.',
     'motion_type_ask_orga'        => 'Ask for organizations at natural persons',
     'motion_type_same_amendment'  => 'Use same settings for amendments',
     'motion_type_pos'             => 'Position (in the PDF)',

@@ -746,6 +746,8 @@ Comme <strong>aucun envoi d\'email n\'est configuré</strong>, tu dois saisir to
     'motion_type_supp_after_pubh' => 'Pour que cela fonctionne, le « soutien officiel » doit être activé ci-dessus',
     'motion_type_nonpublicsupp_pub' => 'Autoriser le soutien non public',
     'motion_type_nonpublicsupp_pubh' => 'Les soutiens peuvent, s\'ils le souhaitent, masquer leur nom aux utilisateurs qui n\'ont pas de compte / ne sont pas connectés.',
+    'motion_type_supp_auto_submit'  => 'Déposer automatiquement dès que le nombre de soutiens requis est atteint',
+    'motion_type_supp_auto_submith' => 'Si cette option n\'est pas activée, l\'auteur·e doit déposer manuellement une fois le nombre minimal de soutiens atteint.',
     'motion_type_same_amendment' => 'Utiliser les mêmes paramètres pour les amendements',
     'motion_type_print_title' => 'Afficher le titre dans le PDF',
     'motion_type_show_in_html' => 'Afficher également comme une section de motion ordinaire',

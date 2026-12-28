@@ -271,14 +271,7 @@ trait AmendmentActionsTrait
             return;
         }
 
-        $amendment->trigger(Amendment::EVENT_CREATED, new AmendmentEvent($amendment));
-
-        if ($amendment->status === Amendment::STATUS_SUBMITTED_SCREENED) {
-            $amendment->trigger(Amendment::EVENT_PUBLISHED, new AmendmentEvent($amendment));
-        }
-
-        $consultation = $amendment->getMyConsultation();
-        ConsultationLog::logCurrUser($consultation, ConsultationLog::AMENDMENT_SUPPORT_FINISH, $amendment->id);
+        $amendment->finishSupportCollection(User::getCurrentUser());
         $this->getHttpSession()->setFlash('success', \Yii::t('amend', 'support_finish_done'));
     }
 

@@ -312,6 +312,22 @@ $sameInitiatorSettingsForAmendments = (json_encode($motionSettings) === json_enc
         </div>
     </div>
 
+    <div class="stdTwoCols formGroupAutoSubmit" data-visibility="isCollectingSupporters">
+        <div class="leftColumn"></div>
+        <div class="rightColumn">
+            <input type="hidden" name="motionInitiatorSettingFields[]" value="autoSubmitOnSupportersReached">
+            <?php
+            echo HTMLTools::labeledCheckbox(
+                'motionInitiatorSettings[autoSubmitOnSupportersReached]',
+                Yii::t('admin', 'motion_type_supp_auto_submit'),
+                $motionSettings->autoSubmitOnSupportersReached,
+                'typeAutoSubmitOnSupportersReached',
+                Yii::t('admin', 'motion_type_supp_auto_submith')
+            );
+            ?>
+        </div>
+    </div>
+
     <div class="stdTwoCols" id="typeHasOrgaRow" data-visibility="hasInitiator">
         <div class="leftColumn"></div>
         <div class="rightColumn">
@@ -630,6 +646,22 @@ $sameInitiatorSettingsForAmendments = (json_encode($motionSettings) === json_enc
                 $amendmentSettings->offerNonPublicSupports,
                 'typeOfferNonPublicSupportsAmendment',
                 Yii::t('admin', 'motion_type_nonpublicsupp_pubh')
+            );
+            ?>
+        </div>
+    </div>
+
+    <div class="stdTwoCols formGroupAutoSubmit" data-visibility="isCollectingSupporters">
+        <div class="leftColumn"></div>
+        <div class="rightColumn">
+            <input type="hidden" name="amendmentInitiatorSettingFields[]" value="autoSubmitOnSupportersReached">
+            <?php
+            echo HTMLTools::labeledCheckbox(
+                'amendmentInitiatorSettings[autoSubmitOnSupportersReached]',
+                Yii::t('admin', 'motion_type_supp_auto_submit'),
+                $amendmentSettings->autoSubmitOnSupportersReached,
+                'typeAutoSubmitOnSupportersReachedAmendment',
+                Yii::t('admin', 'motion_type_supp_auto_submith')
             );
             ?>
         </div>

@@ -160,7 +160,7 @@ class MotionSupporter extends ISupporter
 
         $motion->refresh();
 
-        return new MotionSupporterEvent($support, $hadEnoughSupportersBefore);
+        return new MotionSupporterEvent($support, $motion, $hadEnoughSupportersBefore);
     }
 
     /**
@@ -240,12 +240,16 @@ class MotionSupporter extends ISupporter
         if ($support->role !== static::ROLE_SUPPORTER) {
             return;
         }
-        /** @var Motion $motion */
-        $motion = $support->getIMotion();
+        $motion = $event->motion;
         $supportType = $motion->getMyMotionType()->getMotionSupportTypeClass();
 
         if (!$event->hadEnoughSupportersBefore && $motion->hasEnoughSupporters($supportType)) {
-            EmailNotifications::sendMotionSupporterMinimumReached($motion);
+            if ($motion->shouldAutoSubmitAfterSupportCollection()) {
+                $motion->finishSupportCollection(null);
+                EmailNotifications::sendMotionSupporterMinimumReached($motion, autoSubmitted: true);
+            } else {
+                EmailNotifications::sendMotionSupporterMinimumReached($motion, autoSubmitted: false);
+            }
         }
     }
 

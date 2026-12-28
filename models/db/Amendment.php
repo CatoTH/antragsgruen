@@ -808,6 +808,36 @@ class Amendment extends IMotion implements IRSSItem
     }
 
     /**
+     * Ends the supporter collection phase and officially submits the amendment.
+     * Callers are responsible for checking if this is allowed.
+     * $actingUser is null if the amendment is submitted automatically.
+     */
+    public function finishSupportCollection(?User $actingUser): void
+    {
+        $this->trigger(Amendment::EVENT_CREATED, new AmendmentEvent($this));
+
+        if ($this->status === Amendment::STATUS_SUBMITTED_SCREENED) {
+            $this->trigger(Amendment::EVENT_PUBLISHED, new AmendmentEvent($this));
+        }
+
+        $consultation = $this->getMyConsultation();
+        if ($consultation && $this->id !== null) {
+            ConsultationLog::log($consultation, $actingUser?->id, ConsultationLog::AMENDMENT_SUPPORT_FINISH, $this->id);
+        }
+    }
+
+    public function shouldAutoSubmitAfterSupportCollection(): bool
+    {
+        $supportType = $this->getMyMotionType()->getAmendmentSupportTypeClass();
+
+        return $supportType->collectSupportersBeforePublication() &&
+            $supportType->getSettingsObj()->autoSubmitOnSupportersReached &&
+            $this->status === Amendment::STATUS_COLLECTING_SUPPORTERS &&
+            !$this->isDeadlineOver() &&
+            $this->hasEnoughSupporters($supportType);
+    }
+
+    /**
      * @throws Internal
      */
     public function canMergeIntoMotion(bool $ignoreCollisionProblems = false): bool

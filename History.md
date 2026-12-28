@@ -3,6 +3,7 @@
 ## Version 4.19.0 [not released yet]
 
 - Introduce a setting for motion types to hide motions of that type from the home page.
+- Motion types collecting supporters before submission can now be configured to submit motions / amendments automatically once the minimum number of supporters is reached.
 - The old LaTeX based PDF renderer is now gone (replaced by Weasyprint in 2024).
 
 ### Version 4.18.3 (2026-12-25)

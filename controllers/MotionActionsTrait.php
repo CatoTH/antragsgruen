@@ -264,13 +264,7 @@ trait MotionActionsTrait
             return;
         }
 
-        $motion->trigger(Motion::EVENT_CREATED, new MotionEvent($motion));
-
-        if ($motion->status == Motion::STATUS_SUBMITTED_SCREENED) {
-            $motion->trigger(Motion::EVENT_PUBLISHED, new MotionEvent($motion));
-        }
-
-        ConsultationLog::logCurrUser($motion->getMyConsultation(), ConsultationLog::MOTION_SUPPORT_FINISH, $motion->id);
+        $motion->finishSupportCollection(User::getCurrentUser());
         $this->getHttpSession()->setFlash('success', \Yii::t('motion', 'support_finish_done'));
     }
 

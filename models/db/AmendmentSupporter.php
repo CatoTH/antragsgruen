@@ -160,7 +160,7 @@ class AmendmentSupporter extends ISupporter
         $amendment->refresh();
         $amendment->flushCacheWithChildren(null);
 
-        return new AmendmentSupporterEvent($support, $hadEnoughSupportersBefore);
+        return new AmendmentSupporterEvent($support, $amendment, $hadEnoughSupportersBefore);
     }
 
     /**
@@ -241,12 +241,16 @@ class AmendmentSupporter extends ISupporter
         if ($support->role !== self::ROLE_SUPPORTER) {
             return;
         }
-        /** @var Amendment $amendment */
-        $amendment = $support->getIMotion();
+        $amendment = $event->amendment;
         $supportType = $amendment->getMyMotionType()->getAmendmentSupportTypeClass();
 
         if (!$event->hadEnoughSupportersBefore && $amendment->hasEnoughSupporters($supportType)) {
-            EmailNotifications::sendAmendmentSupporterMinimumReached($amendment);
+            if ($amendment->shouldAutoSubmitAfterSupportCollection()) {
+                $amendment->finishSupportCollection(null);
+                EmailNotifications::sendAmendmentSupporterMinimumReached($amendment, autoSubmitted: true);
+            } else {
+                EmailNotifications::sendAmendmentSupporterMinimumReached($amendment, autoSubmitted: false);
+            }
         }
     }
 

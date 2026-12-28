@@ -241,6 +241,9 @@ return [
     'support_collection_reached_hint' => 'Ovaj amandman ima potreban broj podržavaoca, ali još nije službeno podnesen. To zavisi o Predlagaču amandmana.', // Original: This amendment has the necessary number of supporters, but is not yet officially submitted. This is up to the amendment proposer.
     'support_collection_reached_hint_m' => 'Još uvijek je moguće podržati ovaj amandman.', // Original: It is still possible to support this amendment.
     'support_reached_email_subject' => 'Vaš amandman ima dovoljno podržavaoca', // Original: Your amendment has enough supporters
+    'support_reached_auto_email_subject' => 'Vaš amandman ima dovoljno podržavalaca i podnesen je',
+    'support_reached_auto_email_body' => 'Zdravo,<br><br>Vaš amandman na "%TITLE%" ima potreban broj podržavalaca i sada je automatski podnesen:<br><br><strong>%LINK%</strong>',
+    'support_collection_auto_hint' => 'Amandman će biti automatski podnesen čim se dostigne potreban broj podržavalaca.',
     'support_finish_btn' => 'Službeno podnesite amandman', // Original: Officially submit the amendment
     'support_finish_err' => 'To (još) nije moguće.', // Original: This is not (yet) possible.
     'support_finish_done' => 'Amandman je sada službeno podnesen', // Original: The amendment is now officially submitted

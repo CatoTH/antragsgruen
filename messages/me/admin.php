@@ -682,6 +682,8 @@ Budući da <strong>nije konfigurirana dostava e-pošte</strong>, ovdje je potreb
     'motion_type_supp_after_pubh' => 'Da bi ovo funkcioniralo, gore je potrebno aktivirati "službenu podršku"', // Original: For this to work, "official support" needs to be activated above
     'motion_type_nonpublicsupp_pub' => 'Dopustiti nejavnu potporu', // Original: Allow non-public supporting
     'motion_type_nonpublicsupp_pubh' => 'Podržavatelji mogu po želji sakriti svoje ime od korisnika koji nemaju korisnički račun / nisu prijavljeni.', // Original: Supporters can optionally hide their name from users that do not have a user account / are not logged in.
+    'motion_type_supp_auto_submit'  => 'Automatski podnesi kada se dostigne dovoljan broj podržavalaca',
+    'motion_type_supp_auto_submith' => 'Ako ovo nije označeno, podnosilac mora ručno podnijeti nakon što se dostigne minimalan broj podržavalaca.',
     'motion_type_ask_orga' => 'Pitajte za organizacije kod fizičkih osoba', // Original: Ask for organizations at natural persons
     'motion_type_same_amendment' => 'Koristite iste postavke za amandmane', // Original: Use same settings for amendments
     'motion_type_pos' => 'Položaj (u PDF-u)', // Original: Position (in the PDF)

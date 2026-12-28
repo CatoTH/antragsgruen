@@ -591,6 +591,36 @@ class Motion extends IMotion implements IRSSItem
     }
 
     /**
+     * Ends the supporter collection phase and officially submits the motion.
+     * Callers are responsible for checking if this is allowed.
+     * $actingUser is null if the motion is submitted automatically.
+     */
+    public function finishSupportCollection(?User $actingUser): void
+    {
+        $this->trigger(Motion::EVENT_CREATED, new MotionEvent($this));
+
+        if ($this->status === Motion::STATUS_SUBMITTED_SCREENED) {
+            $this->trigger(Motion::EVENT_PUBLISHED, new MotionEvent($this));
+        }
+
+        $consultation = $this->getMyConsultation();
+        if ($consultation && $this->id !== null) {
+            ConsultationLog::log($consultation, $actingUser?->id, ConsultationLog::MOTION_SUPPORT_FINISH, $this->id);
+        }
+    }
+
+    public function shouldAutoSubmitAfterSupportCollection(): bool
+    {
+        $supportType = $this->getMyMotionType()->getMotionSupportTypeClass();
+
+        return $supportType->collectSupportersBeforePublication() &&
+            $supportType->getSettingsObj()->autoSubmitOnSupportersReached &&
+            $this->status === Motion::STATUS_COLLECTING_SUPPORTERS &&
+            !$this->isDeadlineOver() &&
+            $this->hasEnoughSupporters($supportType);
+    }
+
+    /**
      * @throws NotAmendable
      * @throws Internal
      */

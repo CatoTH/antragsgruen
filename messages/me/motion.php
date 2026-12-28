@@ -243,6 +243,9 @@ return [
     'support_collection_reached_hint' => 'Ovaj predlog ima potreban broj podržavaoca, ali još nije zvanično podnesen. To zavisi o predlagaču predloga.', // Original: This motion has the necessary number of supporters, but is not yet officially submitted. This is up to the motion proposer.
     'support_collection_reached_hint_m' => 'Još uvijek je moguće podržati predlog.', // Original: It is still possible to support the motion.
     'support_reached_email_subject' => 'Vaš predlog ima dovoljno podržavaoca', // Original: Your motion has enough supporters
+    'support_reached_auto_email_subject' => 'Vaš predlog ima dovoljno podržavalaca i podnesen je',
+    'support_reached_auto_email_body' => 'Zdravo,<br><br>Vaš predlog "%TITLE%" ima potreban broj podržavalaca i sada je automatski podnesen:<br><br><strong>%LINK%</strong>',
+    'support_collection_auto_hint' => 'Predlog će biti automatski podnesen čim se dostigne potreban broj podržavalaca.',
     'support_finish_btn' => 'Zvanično podnesite predlog', // Original: Officially submit the motion
     'support_finish_err' => 'To (još) nije moguće.', // Original: This is not (yet) possible.
     'support_finish_done' => 'Predlog je sada zvanično podnesen', // Original: The motion is now officially submitted

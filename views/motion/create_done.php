@@ -92,6 +92,11 @@ if ($motion->status === Motion::STATUS_COLLECTING_SUPPORTERS) {
         echo $motion->getMyMotionType()->getConsultationTextWithFallback('motion', 'confirmed_support_phase_ww');
         echo '</div>';
     }
+    if ($motion->getMyMotionType()->getMotionSupportTypeClass()->getSettingsObj()->autoSubmitOnSupportersReached) {
+        echo '<div class="alert alert-info autoSubmitHint">';
+        echo $motion->getMyMotionType()->getConsultationTextWithFallback('motion', 'support_collection_auto_hint');
+        echo '</div>';
+    }
 }
 
 echo '<p class="btnRow"><button type="submit" class="btn btn-success">' .

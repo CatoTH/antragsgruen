@@ -157,6 +157,9 @@ if ($supportCollectingStatus) {
             $textTmpl = $motion->getMyMotionType()->getConsultationTextWithFallback('motion', 'support_collection_hint');
             echo str_replace($searches, $replaces, $textTmpl);
         }
+        if ($supportType->getSettingsObj()->autoSubmitOnSupportersReached) {
+            echo ' ' . $motion->getMyMotionType()->getConsultationTextWithFallback('motion', 'support_collection_auto_hint');
+        }
 
         if (!is_a($motion->getMyMotionType()->getMotionSupportPolicy(), \app\models\policies\All::class) && !User::getCurrentUser()) {
             $loginUrl = UrlHelper::createUrl(['user/login', 'backUrl' => Yii::$app->request->url]);

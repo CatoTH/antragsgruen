@@ -3676,6 +3676,12 @@ components:
         offer_non_public_supports:
           type: boolean
           example: false
+        auto_submit_on_supporters_reached:
+          type: boolean
+          description: >
+            Only relevant for `collecting_supporters`. If true, the motion / amendment is submitted automatically
+            as soon as the minimum number of supporters is reached. If false (default), the initiator has to submit it manually.
+          example: false
         has_organizations:
           type: boolean
           example: true

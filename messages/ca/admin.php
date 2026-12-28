@@ -667,6 +667,8 @@ Com que no hi ha <strong>entrega de correus electrònics configurada</strong>, �
     'motion_type_supp_after_pubh' => 'Per a que això funcioni, cal activar "suport oficial" més amunt',
     'motion_type_nonpublicsupp_pub' => 'Permetre suport no públic',
     'motion_type_nonpublicsupp_pubh' => 'Els suportadors poden ocultar opcionalment el seu nom als usuaris que no tinguin un compte d\'usuari / no estiguin connectats.',
+    'motion_type_supp_auto_submit'  => 'Presenta automàticament quan s\'arribi al nombre de suports necessari',
+    'motion_type_supp_auto_submith' => 'Si no s\'activa, la persona proposant l\'haurà de presentar manualment un cop s\'arribi al nombre mínim de suports.',
     'motion_type_ask_orga'        => 'Demanar organitzacions a persones naturals',
     'motion_type_same_amendment'  => 'Utilitzar les mateixes configuracions per a esmenes',
     'motion_type_pos'             => 'Posició (en el PDF)',

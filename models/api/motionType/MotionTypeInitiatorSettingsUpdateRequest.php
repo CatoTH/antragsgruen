@@ -27,6 +27,7 @@ class MotionTypeInitiatorSettingsUpdateRequest
         public MotionTypeContactRequirement $contactGender,
         public MotionTypeContactRequirement $hasResolutionDate,
         public ?int $minSupportersFemale = null,
+        public ?bool $autoSubmitOnSupportersReached = null,
     ) {
     }
 
@@ -64,6 +65,7 @@ class MotionTypeInitiatorSettingsUpdateRequest
             contactGender: MotionTypeContactRequirement::fromDbValue(intval($settingsPost['contactGender'] ?? InitiatorForm::CONTACT_NONE)),
             hasResolutionDate: MotionTypeContactRequirement::fromDbValue(intval($settingsPost['hasResolutionDate'] ?? InitiatorForm::CONTACT_OPTIONAL)),
             minSupportersFemale: $minSupportersFemale,
+            autoSubmitOnSupportersReached: !empty($settingsPost['autoSubmitOnSupportersReached']),
         );
     }
 }

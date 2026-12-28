@@ -33,6 +33,7 @@ class InitiatorForm implements \JsonSerializable, IHasPolicies
 
     // Used for CollectBeforePublish
     public bool $skipForOrganizations = true;
+    public bool $autoSubmitOnSupportersReached = false;
 
     public int $contactName = self::CONTACT_NONE;
     public int $contactPhone = self::CONTACT_OPTIONAL;

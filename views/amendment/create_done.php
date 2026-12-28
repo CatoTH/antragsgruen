@@ -108,6 +108,11 @@ if ($amendment->status === Amendment::STATUS_COLLECTING_SUPPORTERS) {
         echo Yii::t('amend', 'confirmed_support_phase_ww');
         echo '</div>';
     }
+    if ($motionType->getAmendmentSupportTypeClass()->getSettingsObj()->autoSubmitOnSupportersReached) {
+        echo '<div class="alert alert-info autoSubmitHint">';
+        echo $motionType->getConsultationTextWithFallback('amend', 'support_collection_auto_hint');
+        echo '</div>';
+    }
 }
 
 echo '<p class="btnRow"><button type="submit" class="btn btn-success">';
