@@ -499,7 +499,7 @@ class ConsultationMotionType extends ActiveRecord implements IHasPolicies
         $settings->allowMoreSupporters              = $dto->allowMoreSupporters;
         $settings->allowSupportingAfterPublication  = $dto->allowSupportingAfterPublication;
         $settings->offerNonPublicSupports           = $dto->offerNonPublicSupports;
-        $settings->autoSubmitOnSupportersReached    = $dto->autoSubmitOnSupportersReached ?? false;
+        $settings->autoSubmitOnSupportersReached    = $dto->autoSubmitOnSupportersReached;
         $settings->hasOrganizations                 = $dto->hasOrganizations;
         $settings->contactName                      = $dto->contactName->toDbValue();
         $settings->contactEmail                     = $dto->contactEmail->toDbValue();

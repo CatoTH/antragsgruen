@@ -20,6 +20,7 @@ class MotionTypeInitiatorSettingsUpdateRequest
         public bool $allowMoreSupporters,
         public bool $allowSupportingAfterPublication,
         public bool $offerNonPublicSupports,
+        public bool $autoSubmitOnSupportersReached,
         public bool $hasOrganizations,
         public MotionTypeContactRequirement $contactName,
         public MotionTypeContactRequirement $contactEmail,
@@ -27,7 +28,6 @@ class MotionTypeInitiatorSettingsUpdateRequest
         public MotionTypeContactRequirement $contactGender,
         public MotionTypeContactRequirement $hasResolutionDate,
         public ?int $minSupportersFemale = null,
-        public ?bool $autoSubmitOnSupportersReached = null,
     ) {
     }
 

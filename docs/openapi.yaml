@@ -3622,6 +3622,7 @@ components:
         - allow_more_supporters
         - allow_supporting_after_publication
         - offer_non_public_supports
+        - auto_submit_on_supporters_reached
         - has_organizations
         - contact_name
         - contact_email
@@ -3680,7 +3681,7 @@ components:
           type: boolean
           description: >
             Only relevant for `collecting_supporters`. If true, the motion / amendment is submitted automatically
-            as soon as the minimum number of supporters is reached. If false (default), the initiator has to submit it manually.
+            as soon as the minimum number of supporters is reached. If false, the initiator has to submit it manually.
           example: false
         has_organizations:
           type: boolean

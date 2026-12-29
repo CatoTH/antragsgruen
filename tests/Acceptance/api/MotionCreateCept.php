@@ -50,6 +50,7 @@ $typeUpdateData = [
         'allow_more_supporters' => true,
         'allow_supporting_after_publication' => false,
         'offer_non_public_supports' => false,
+        'auto_submit_on_supporters_reached' => false,
         'has_organizations' => true,
         'contact_name' => 'none',
         'contact_email' => 'required',
