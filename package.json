@@ -22,7 +22,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@playwright/test": "1.65.1",
+        "@playwright/test": "1.66.1",
         "@types/bootbox": "^5.2.9",
         "@types/bootstrap": "^3.4.0",
         "@types/ckeditor": "^4.9.10",
@@ -35,12 +35,12 @@
         "confusing-browser-globals": "^1.0.11",
         "eslint": "^10.17.0",
         "eslint-plugin-promise": "^7.3.0",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "pa11y": "^10.0.0",
         "postcss": "^8.5.35",
-        "sass": "^1.109.0",
+        "sass": "^2.3.0",
         "terser": "^5.51.4",
-        "vite": "^8.4.5"
+        "vite": "^8.4.6"
     },
     "directories": {
         "bin": "./bin/"
